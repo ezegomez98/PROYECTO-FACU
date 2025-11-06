@@ -402,40 +402,20 @@ public class GestorCierreOI implements ISujeto {
             return;
         }
         
-        // Construir texto de notificación con los 4 campos
-        StringBuilder texto = new StringBuilder();
-        texto.append("Identificación del Sismógrafo: ").append(identificacionSismografo).append("\n");
-        texto.append("Estado: ").append(nombreEstado).append("\n");
-        texto.append("Fecha y Hora de Registro: ")
-             .append(fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")))
-             .append("\n\n");
-        texto.append("Motivos:\n").append(motivosYComentarios);
-        
-        String textoNotificacion = texto.toString();
-        
-        // Buscar emails de responsables de reparación para el dominio
-        List<Empleado> responsablesReparacion = empleadoRepository.findByRolNombre("ResponsableEnReparacion");
-        String dominio = responsablesReparacion.stream()
-                .map(Empleado::getMail)
-                .filter(mail -> mail != null && !mail.isEmpty())
-                .collect(Collectors.joining(", "));
-        
-        if (dominio.isEmpty()) {
-            dominio = "No hay responsables registrados";
-        }
-        
-        String formaNotificacion = "Email y Monitores CCRS";
-        
         log.info("📢 Notificando a {} observador(es)...", observadores.size());
+        log.info("   Datos de notificación (Observación 2):");
+        log.info("   - Sismógrafo: {}", identificacionSismografo);
+        log.info("   - Estado: {}", nombreEstado);
+        log.info("   - Fecha/Hora: {}", fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
         
-        // Loop: Para cada interfaz, notificar
+        // Loop: Para cada observador, enviar notificación con los 4 atributos de Observación 2
         for (IObservadorCierreOI observador : observadores) {
             log.debug("   → Notificando a: {}", observador.getClass().getSimpleName());
             observador.enviarNotificacion(
-                textoNotificacion, 
+                identificacionSismografo, 
+                nombreEstado, 
                 fechaYHoraRegistro, 
-                dominio, 
-                formaNotificacion
+                motivosYComentarios
             );
         }
         

@@ -42,40 +42,18 @@ public class InterfazMonitor implements IObservadorCierreOI {
     }
     
     @Override
-    public void enviarNotificacion(String texto, LocalDateTime fechaYHora, String dominio, String formaNotificacion) {
-        // Parsear el texto para extraer los datos según Observación 2
-        String[] lineas = texto.split("\n");
+    public void enviarNotificacion(String identificacionSismografo, String nombreEstado, 
+                                   LocalDateTime fechaYHoraRegistro, String motivosYComentarios) {
+        // Guardar los datos recibidos del sujeto
+        this.identificacionSismografo = identificacionSismografo;
+        this.nombreEstado = nombreEstado;
+        this.fechaYHoraRegistro = fechaYHoraRegistro;
+        this.motivosYComentarios = motivosYComentarios;
         
-        // Extraer identificación del sismógrafo (primera línea)
-        if (lineas.length > 0 && lineas[0].startsWith("Identificación del Sismógrafo:")) {
-            this.identificacionSismografo = lineas[0].substring("Identificación del Sismógrafo:".length()).trim();
-        }
-        
-        // Extraer nombre del estado (segunda línea)
-        if (lineas.length > 1 && lineas[1].startsWith("Estado:")) {
-            this.nombreEstado = lineas[1].substring("Estado:".length()).trim();
-        }
-        
-        // Fecha y hora de registro
-        this.fechaYHoraRegistro = fechaYHora;
-        
-        // Extraer motivos y comentarios (todo después de "Motivos:")
-        StringBuilder motivos = new StringBuilder();
-        boolean capturandoMotivos = false;
-        for (String linea : lineas) {
-            if (linea.startsWith("Motivos:")) {
-                capturandoMotivos = true;
-                continue;
-            }
-            if (capturandoMotivos && !linea.trim().isEmpty()) {
-                motivos.append(linea).append("\n");
-            }
-        }
-        this.motivosYComentarios = motivos.toString().trim();
-        
-        log.info("📺 Preparando publicación en monitores...");
-        log.info("   Destino: Monitores CCRS");
-        log.info("   Fecha/Hora: {}", fechaYHora.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
+        log.info("📺 Observador Monitor recibió notificación del cierre de OI");
+        log.info("   Sismógrafo: {}", identificacionSismografo);
+        log.info("   Estado: {}", nombreEstado);
+        log.info("   Fecha/Hora: {}", fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
         
         // Invocar método de publicación
         publicar();
