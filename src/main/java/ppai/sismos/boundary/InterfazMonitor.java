@@ -22,23 +22,33 @@ import java.time.format.DateTimeFormatter;
 @Slf4j
 public class InterfazMonitor implements IObservadorCierreOI {
     
+    private static int contadorMonitores = 0;
+    private final int numeroMonitor;
+    
     private String identificacionSismografo;
     private String nombreEstado;
     private LocalDateTime fechaYHoraRegistro;
     private String motivosYComentarios;
     
     /**
-     * Constructor por defecto
+     * Constructor que asigna un número de monitor único (como en C# con el parámetro i)
      */
     public InterfazMonitor() {
-        // Constructor vacío
+        this.numeroMonitor = ++contadorMonitores;
     }
     
     /**
-     * Factory method para crear una nueva instancia
+     * Factory method para crear una nueva instancia con número de monitor
      */
     public static InterfazMonitor newInstance() {
         return new InterfazMonitor();
+    }
+
+    /**
+     * Devuelve el número asignado a este monitor (para mostrar en listados)
+     */
+    public int getNumeroMonitor() {
+        return numeroMonitor;
     }
     
     @Override
@@ -60,21 +70,59 @@ public class InterfazMonitor implements IObservadorCierreOI {
     }
     
     /**
-     * Método específico para publicar en los monitores del CCRS
+     * Método específico para publicar en los monitores del CCRS.
+     * Equivalente a publicar() en C# que muestra un MessageBox.
+     * 
+     * En C#:
+     * MessageBox.Show($"MONITOR {nroMonitor}\n" +
+     *                 $"Sismógrafo: {identificadorSismografo}\n" +
+     *                 $"Estado: {nombreEstadoSismografoFueraServicio}\n" +
+     *                 $"Fecha y hora: {fechaHoraActual}\n");
      */
     private void publicar() {
-        log.info("🖥️  ===== PUBLICANDO EN MONITORES CCRS =====");
-        log.info("Tipo: Notificación de Cierre de Orden de Inspección");
-        log.info("─────────────────────────────────────────────────");
-        log.info("Identificación del Sismógrafo: {}", identificacionSismografo);
-        log.info("Estado: {}", nombreEstado);
-        log.info("Fecha y Hora de Registro: {}", fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
-        log.info("\nMotivos y Comentarios:");
-        log.info("{}", motivosYComentarios);
-        log.info("─────────────────────────────────────────────────");
-        log.info("✅ Notificación publicada en monitores exitosamente");
+        String mensaje = String.format(
+            "Sismógrafo: %s\n" +
+            "Estado: %s\n" +
+            "Fecha y hora: %s",
+            identificacionSismografo,
+            nombreEstado,
+            fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+        );
         
-        // Aquí iría la integración real con sistema de monitores (WebSocket, Server-Sent Events, etc.)
-        // Ejemplo: monitorService.broadcast(construirMensaje());
+        log.info("🖥️  ===== PUBLICANDO EN MONITOR {} =====", numeroMonitor);
+        log.info(mensaje);
+        log.info("✅ Notificación publicada en monitor {} exitosamente", numeroMonitor);
+        
+        // Mostrar ventana emergente (equivalente a MessageBox.Show en C#)
+        // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
+        if (javafx.application.Platform.isFxApplicationThread()) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Monitor Actualizado");
+            alert.setHeaderText("MONITOR " + numeroMonitor);
+            alert.setContentText(mensaje);
+            log.info("Mostrando ventana de notificación del monitor {} (FX thread)...", numeroMonitor);
+            alert.showAndWait();
+        } else {
+            java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            javafx.application.Platform.runLater(() -> {
+                try {
+                    javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+                    alert.setTitle("Monitor Actualizado");
+                    alert.setHeaderText("MONITOR " + numeroMonitor);
+                    alert.setContentText(mensaje);
+                    log.info("Mostrando ventana de notificación del monitor {}...", numeroMonitor);
+                    alert.showAndWait();
+                } finally {
+                    latch.countDown();
+                }
+            });
+
+            try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.error("Error esperando ventana del monitor {}", numeroMonitor, e);
+            }
+        }
     }
 }

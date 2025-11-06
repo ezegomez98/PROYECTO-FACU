@@ -301,6 +301,10 @@ public void enviarNotificacion(String identificacionSismografo, String nombreEst
     this.motivosYComentarios = motivosYComentarios;
     
     log.info("📺 Observador Monitor recibió notificación del cierre de OI");
+
+**Nota (implementación actual)**:
+- `InterfazEmail` ahora recibe (via Spring) una referencia a `GestorCierreOI` para consultar el dominio (lista de destinatarios) y mostrarlo en la cabecera de la ventana emergente.
+- Para emular el comportamiento de `MessageBox.Show` del proyecto original en C#, la implementación muestra una alerta JavaFX con `showAndWait()` cuando se ejecuta en el hilo de la UI; si la notificación se dispara desde un hilo distinto, se usa `Platform.runLater(...)` combinado con un `CountDownLatch.await()` para esperar a que el usuario cierre la alerta. Esto evita deadlocks y mantiene la experiencia modal (secuencial) de las ventanas.
     log.info("   Sismógrafo: {}", identificacionSismografo);
     log.info("   Estado: {}", nombreEstado);
     log.info("   Fecha/Hora: {}", fechaYHoraRegistro);
@@ -326,6 +330,10 @@ private void publicar() {
 }
 ```
 
+**Nota (implementación actual)**:
+- Cada instancia de `InterfazMonitor` ahora tiene un número único (ej. `MONITOR 1`, `MONITOR 2`, ...). Se expone el método `getNumeroMonitor()` para recuperar ese identificador.
+- Al igual que `InterfazEmail`, la publicación muestra una alerta JavaFX modal (usando `showAndWait()` o `Platform.runLater` + `CountDownLatch`) para emular la presentación secuencial de MessageBox del proyecto C#.
+
 **Responsabilidades:**
 - Recibe los 4 atributos del cierre de OI
 - Formatea el mensaje según los estándares de los monitores CCRS
@@ -336,6 +344,21 @@ private void publicar() {
 ## Flujo de Ejecución
 
 ### Fase 1: Suscripción (Al iniciar la aplicación)
+
+##### 🔹 `obtenerMonitoresNotificados()`
+```java
+// Nuevo método público añadido
+public List<String> obtenerMonitoresNotificados() {
+    return observadores.stream()
+            .filter(o -> o instanceof InterfazMonitor)
+            .map(o -> "MONITOR " + ((InterfazMonitor) o).getNumeroMonitor())
+            .collect(Collectors.toList());
+}
+```
+- **Qué hace**: Devuelve una lista con etiquetas de los monitores suscritos (p. ej. `MONITOR 1`) para que la interfaz muestre exactamente qué monitores recibieron la notificación en la ventana final.
+
+##### 🔹 `obtenerDominioNotificacion()`
+- Ya presente en la implementación: devuelve el dominio (emails) calculado a partir de los `Empleado` con rol `ResponsableEnReparacion`. `InterfazEmail` lo consulta para mostrar el encabezado de la alerta.
 
 ```
 1. PPAISismosApplication.init()

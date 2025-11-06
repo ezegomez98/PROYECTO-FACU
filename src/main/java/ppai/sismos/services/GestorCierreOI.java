@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import ppai.sismos.boundary.InterfazMonitor;
 
 /**
  * Servicio GestorCierreOI - Gestiona el caso de uso "Cerrar Orden de Inspección".
@@ -260,6 +261,18 @@ public class GestorCierreOI implements ISujeto {
      */
     public int obtenerCantidadObservadores() {
         return observadores.size();
+    }
+
+    /**
+     * Devuelve la lista de monitores (por número) que están suscritos y que serán notificados.
+     * Se usa para mostrar en la ventana final qué monitores recibieron la notificación.
+     * @return Lista de etiquetas como "MONITOR 1", "MONITOR 2", ...
+     */
+    public List<String> obtenerMonitoresNotificados() {
+        return observadores.stream()
+                .filter(o -> o instanceof InterfazMonitor)
+                .map(o -> "MONITOR " + ((InterfazMonitor) o).getNumeroMonitor())
+                .collect(Collectors.toList());
     }
     
     /**

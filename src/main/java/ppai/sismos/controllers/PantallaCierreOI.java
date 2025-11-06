@@ -38,6 +38,7 @@ public class PantallaCierreOI {
     private Button btnConfirmar;
     private Label lblEstado;
     private Label lblEmpleado;
+    private Label lblValidation;
     
     private DatosOrdenParaPantalla ordenSeleccionada;
     private List<DatosOrdenParaPantalla> listaOrdenes;
@@ -170,18 +171,31 @@ public class PantallaCierreOI {
         
         scrollMotivos.setContent(panelMotivos);
         
-        // Botón confirmar
-        btnConfirmar = new Button("Confirmar Cierre");
-        btnConfirmar.setMaxWidth(Double.MAX_VALUE);
-        btnConfirmar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
-        btnConfirmar.setDisable(true);
-        btnConfirmar.setOnAction(e -> confirmarCierre());
+    // Botones confirmar / cancelar
+    btnConfirmar = new Button("Confirmar Cierre");
+    btnConfirmar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
+    // Mantener el botón habilitado para que el usuario pueda pulsarlo y recibir un warning modal
+    btnConfirmar.setDisable(false);
+    btnConfirmar.setOnAction(e -> confirmarCierre());
+
+    Button btnCancelar = new Button("Cancelar");
+    btnCancelar.setStyle("-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
+    btnCancelar.setOnAction(e -> cancelarCierre());
+
+    HBox botonesBox = new HBox(10, btnCancelar, btnConfirmar);
+    botonesBox.setAlignment(Pos.CENTER);
+    botonesBox.setMaxWidth(Double.MAX_VALUE);
+
+    // Label de validación visible para dar feedback inmediato al usuario
+    lblValidation = new Label("");
+    lblValidation.setStyle("-fx-text-fill: #c0392b; -fx-font-size: 12px;");
+    lblValidation.setWrapText(true);
         
         VBox.setVgrow(scrollMotivos, Priority.ALWAYS);
         panel.getChildren().addAll(
             lblObservacionTitle, txtObservacion,
             lblMotivosTitle, scrollMotivos,
-            btnConfirmar
+            botonesBox, lblValidation
         );
         
         return panel;
@@ -286,7 +300,8 @@ public class PantallaCierreOI {
                 panelMotivos.getChildren().add(itemMotivo);
             }
             
-            btnConfirmar.setDisable(true);
+            // No deshabilitar el botón aquí: permitimos que el usuario pulse Confirmar y vea
+            // el warning modal si faltan datos. El feedback se maneja en verificarHabilitarConfirmar().
             
         } catch (Exception e) {
             log.error("Error al cargar motivos: {}", e.getMessage(), e);
@@ -295,48 +310,107 @@ public class PantallaCierreOI {
     }
 
     private void verificarHabilitarConfirmar() {
-        boolean hayObservacion = !txtObservacion.getText().trim().isEmpty();
-        boolean hayMotivoSeleccionado = checkBoxMotivos.stream().anyMatch(CheckBox::isSelected);
-        
-        btnConfirmar.setDisable(!(hayObservacion && hayMotivoSeleccionado));
+        boolean hayObservacion = txtObservacion != null && !txtObservacion.getText().trim().isEmpty();
+        boolean hayMotivoSeleccionado = checkBoxMotivos != null && !checkBoxMotivos.isEmpty()
+                && checkBoxMotivos.stream().anyMatch(CheckBox::isSelected);
+
+        boolean habilitar = hayObservacion && hayMotivoSeleccionado;
+
+        // No deshabilitamos el botón: permitimos que el usuario pulse Confirmar y vea
+        // el warning modal si faltan datos. Actualizamos sólo el feedback visible y el tooltip.
+        if (lblValidation != null) {
+            if (habilitar) {
+                lblValidation.setText("");
+                btnConfirmar.setTooltip(null);
+                btnConfirmar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
+            } else if (!hayObservacion && !hayMotivoSeleccionado) {
+                String msg = "Ingrese una observación y seleccione al menos un motivo";
+                lblValidation.setText(msg);
+                btnConfirmar.setTooltip(new javafx.scene.control.Tooltip(msg));
+                btnConfirmar.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
+            } else if (!hayObservacion) {
+                String msg = "Ingrese una observación para continuar";
+                lblValidation.setText(msg);
+                btnConfirmar.setTooltip(new javafx.scene.control.Tooltip(msg));
+                btnConfirmar.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
+            } else { // !hayMotivoSeleccionado
+                String msg = "Seleccione al menos un motivo para continuar";
+                lblValidation.setText(msg);
+                btnConfirmar.setTooltip(new javafx.scene.control.Tooltip(msg));
+                btnConfirmar.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10;");
+            }
+        }
     }
 
     private void confirmarCierre() {
         try {
+            // --- Diagnostics: log current UI state to help debug validation issues ---
+            String observacionRaw = (txtObservacion == null) ? "<null>" : txtObservacion.getText();
+            String observacion = observacionRaw == null ? "" : observacionRaw.trim();
+
+            int motivosCount = (checkBoxMotivos == null) ? 0 : checkBoxMotivos.size();
+            long motivosSeleccionados = 0;
+            if (checkBoxMotivos != null) {
+                motivosSeleccionados = checkBoxMotivos.stream().filter(CheckBox::isSelected).count();
+            }
+
+            log.info("[DEBUG] confirmarCierre invoked: ordenSeleccionada={}, observacion.length={}, motivos.total={}, motivos.selected={}",
+                    ordenSeleccionada == null ? "<null>" : ordenSeleccionada.getNumeroOrden(),
+                    observacion == null ? 0 : observacion.length(),
+                    motivosCount, motivosSeleccionados);
+
+        // (debug popup removed) runtime info is still logged for diagnosis
+
+            // Verificar que se haya seleccionado una orden antes de intentar confirmar
+            if (ordenSeleccionada == null) {
+                mostrarAdvertencia("Validación", "Debe seleccionar una orden antes de confirmar el cierre");
+                return;
+            }
+
             // Validar observación
-            String observacion = txtObservacion.getText().trim();
             if (observacion.isEmpty()) {
                 mostrarAdvertencia("Validación", "Debe ingresar una observación");
                 return;
             }
-            
+
             // Validar motivos seleccionados
             List<MotivoYComentario> motivosYComentarios = new ArrayList<>();
-            
-            for (int i = 0; i < checkBoxMotivos.size(); i++) {
-                if (checkBoxMotivos.get(i).isSelected()) {
-                    String comentario = textFieldComentarios.get(i).getText().trim();
-                    motivosYComentarios.add(new MotivoYComentario(i, comentario));
+
+            if (checkBoxMotivos != null) {
+                for (int i = 0; i < checkBoxMotivos.size(); i++) {
+                    try {
+                        if (checkBoxMotivos.get(i).isSelected()) {
+                            String comentario = "";
+                            if (textFieldComentarios != null && textFieldComentarios.size() > i && textFieldComentarios.get(i) != null) {
+                                String raw = textFieldComentarios.get(i).getText();
+                                comentario = raw == null ? "" : raw.trim();
+                            }
+                            motivosYComentarios.add(new MotivoYComentario(i, comentario));
+                            log.debug("[DEBUG] motivo index {} seleccionado, comentario='{}'", i, comentario);
+                        }
+                    } catch (Exception inner) {
+                        log.warn("[DEBUG] Error leyendo motivo/comentario en índice {}: {}", i, inner.getMessage());
+                    }
                 }
             }
-            
+
             if (motivosYComentarios.isEmpty()) {
                 mostrarAdvertencia("Validación", "Debe seleccionar al menos un motivo");
                 return;
             }
-            
+
             log.info("Confirmando cierre de orden #{}...", ordenSeleccionada.getNumeroOrden());
             log.info("Observación: {}", observacion);
             log.info("Motivos seleccionados: {}", motivosYComentarios.size());
-            
+
             // Enviar datos al gestor
             gestor.tomarObservacion(observacion);
             gestor.tomarMotivosYComentarios(motivosYComentarios);
             gestor.tomarConfirmacion();
-            
+
             // Mostrar diálogo de notificaciones
             mostrarDialogoNotificaciones();
-            
+
             // Recargar órdenes
             limpiarFormulario();
             cargarOrdenes();
@@ -352,9 +426,12 @@ public class PantallaCierreOI {
         txtObservacion.clear();
         txtObservacion.setDisable(true);
         panelMotivos.getChildren().clear();
-        btnConfirmar.setDisable(true);
+        // mantener el botón activo para permitir interacción y mostrar validaciones
         tableOrdenes.getSelectionModel().clearSelection();
         lblEstado.setText("Seleccione una orden para continuar");
+        if (lblValidation != null) {
+            lblValidation.setText("");
+        }
     }
 
     private void mostrarAdvertencia(String titulo, String mensaje) {
@@ -467,7 +544,7 @@ public class PantallaCierreOI {
         
         sistema1Box.getChildren().addAll(lblSistema1, emailsSubList);
         
-        // ========== 2. SISTEMA DE MONITORES CCRS ==========
+    // ========== 2. SISTEMA DE MONITORES CCRS ==========
         VBox sistema2Box = new VBox(5);
         sistema2Box.setPadding(new Insets(8, 12, 8, 12));
         sistema2Box.setStyle("-fx-background-color: #f0f8ff; -fx-border-color: #2196f3; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4;");
@@ -475,12 +552,32 @@ public class PantallaCierreOI {
         // Título del sistema 2
         Label lblSistema2 = new Label("2. Sistema de Monitores CCRS 🖥️");
         lblSistema2.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #0d47a1;");
-        
-        // Destino
-        Label lblMonitorDestino = new Label("2.1 Centro de Control");
-        lblMonitorDestino.setStyle("-fx-font-size: 10px; -fx-text-fill: #1565c0; -fx-padding: 5 0 0 15;");
-        
-        sistema2Box.getChildren().addAll(lblSistema2, lblMonitorDestino);
+
+        // Lista de monitores notificados
+        VBox monitoresList = new VBox(4);
+        monitoresList.setPadding(new Insets(5, 0, 0, 15));
+
+        try {
+            java.util.List<String> monitores = gestor.obtenerMonitoresNotificados();
+            if (monitores.isEmpty()) {
+                Label lblMonitorDestino = new Label("2.1 Centro de Control");
+                lblMonitorDestino.setStyle("-fx-font-size: 10px; -fx-text-fill: #1565c0; -fx-padding: 5 0 0 15;");
+                monitoresList.getChildren().add(lblMonitorDestino);
+            } else {
+                int mcount = 1;
+                for (String m : monitores) {
+                    Label lblM = new Label(String.format("%d. %s", mcount++, m));
+                    lblM.setStyle("-fx-font-size: 10px; -fx-text-fill: #1565c0;");
+                    monitoresList.getChildren().add(lblM);
+                }
+            }
+        } catch (Exception e) {
+            Label lblMonitorDestino = new Label("2.1 Centro de Control");
+            lblMonitorDestino.setStyle("-fx-font-size: 10px; -fx-text-fill: #1565c0; -fx-padding: 5 0 0 15;");
+            monitoresList.getChildren().add(lblMonitorDestino);
+        }
+
+        sistema2Box.getChildren().addAll(lblSistema2, monitoresList);
         
         listaSistemas.getChildren().addAll(sistema1Box, sistema2Box);
         
@@ -511,5 +608,30 @@ public class PantallaCierreOI {
         Scene dialogScene = new Scene(mainContainer, 750, 820);
         dialogStage.setScene(dialogScene);
         dialogStage.showAndWait();
+    }
+
+    /**
+     * Maneja la acción de cancelar el cierre de la orden.
+     * Muestra un diálogo de confirmación; si el usuario confirma, se limpia el formulario
+     * y se cierra la ventana actual sin persistir cambios.
+     */
+    private void cancelarCierre() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Cancelar cierre");
+        confirm.setHeaderText(null);
+        confirm.setContentText("¿Está seguro que desea cancelar el cierre de la orden? Se perderán los cambios no guardados.");
+
+        ButtonType btnSi = new ButtonType("Sí", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnNo = new ButtonType("No", ButtonBar.ButtonData.CANCEL_CLOSE);
+        confirm.getButtonTypes().setAll(btnSi, btnNo);
+
+        confirm.showAndWait().ifPresent(response -> {
+            if (response == btnSi) {
+                limpiarFormulario();
+                if (this.stage != null) {
+                    this.stage.close();
+                }
+            }
+        });
     }
 }

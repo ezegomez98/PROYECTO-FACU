@@ -2,14 +2,12 @@ package ppai.sismos;
 
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import ppai.sismos.boundary.InterfazEmail;
 import ppai.sismos.boundary.InterfazMonitor;
-import ppai.sismos.controllers.PantallaCierreOI;
 import ppai.sismos.services.GestorCierreOI;
 
 /**
@@ -39,26 +37,14 @@ public class PPAISismosApplication extends Application {
             // Suscribir observadores al gestor (Patrón Observer)
             suscribirObservadores();
             
-            // Obtener el controlador desde el contexto de Spring
-            PantallaCierreOI pantalla = springContext.getBean(PantallaCierreOI.class);
-            pantalla.setStage(primaryStage);
+            // Obtener el menú principal desde el contexto de Spring
+            ppai.sismos.controllers.MenuPrincipal menuPrincipal = 
+                springContext.getBean(ppai.sismos.controllers.MenuPrincipal.class);
             
-            // Crear la escena
-            Scene scene = pantalla.crearEscena();
+            // Mostrar el menú principal (equivalente a Application.Run(new MenuPrincipal()) en C#)
+            menuPrincipal.mostrar(primaryStage);
             
-            // Configurar la ventana principal
-            primaryStage.setTitle("PPAI Red Sísmica - Cerrar Orden de Inspección");
-            primaryStage.setScene(scene);
-            primaryStage.setWidth(1000);
-            primaryStage.setHeight(700);
-            primaryStage.setOnCloseRequest(e -> {
-                Platform.exit();
-                System.exit(0);
-            });
-            
-            primaryStage.show();
-            
-            log.info("✓ Interfaz JavaFX iniciada correctamente");
+            log.info("✓ Interfaz JavaFX iniciada correctamente con menú principal");
             
         } catch (Exception e) {
             log.error("Error al iniciar interfaz JavaFX: {}", e.getMessage(), e);
@@ -72,23 +58,32 @@ public class PPAISismosApplication extends Application {
     }
     
     /**
-     * Suscribe los observadores (InterfazEmail e InterfazMonitor) al GestorCierreOI
+     * Suscribe los observadores (InterfazEmail y 5 InterfazMonitor) al GestorCierreOI
      * para que reciban notificaciones cuando se cierre una Orden de Inspección.
+     * Equivalente a Data.loadListaMonitores() y Data.loadInterfazMail() en C#.
      */
     private void suscribirObservadores() {
         log.info("📋 Suscribiendo observadores al GestorCierreOI...");
         
         GestorCierreOI gestor = springContext.getBean(GestorCierreOI.class);
         InterfazEmail interfazEmail = springContext.getBean(InterfazEmail.class);
-        InterfazMonitor interfazMonitor = springContext.getBean(InterfazMonitor.class);
         
-        // Suscribir observadores (Patrón Observer)
+        // Suscribir InterfazEmail (1 observador)
         gestor.suscribir(interfazEmail);
-        gestor.suscribir(interfazMonitor);
+        log.info("   ✓ InterfazEmail suscrito");
+        
+        // Suscribir 5 monitores (como en C# Data.cs: listaMonitores = new List<Monitor>())
+        // En C#: foreach (Monitor monitor in listaMonitores) { monitor.publicar(i, ...) }
+        for (int i = 1; i <= 5; i++) {
+            InterfazMonitor monitor = InterfazMonitor.newInstance();
+            gestor.suscribir(monitor);
+            log.info("   ✓ Monitor {} suscrito", i);
+        }
         
         log.info("✅ Observadores suscritos correctamente:");
-        log.info("   - InterfazEmail (notificaciones por correo)");
-        log.info("   - InterfazMonitor (publicación en monitores CCRS)");
+        log.info("   - 1 InterfazEmail (notificaciones por correo)");
+        log.info("   - 5 InterfazMonitor (publicación en monitores CCRS)");
+        log.info("   Total: 6 observadores");
     }
 
     public static void main(String[] args) {

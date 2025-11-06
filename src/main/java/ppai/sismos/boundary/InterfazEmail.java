@@ -1,7 +1,9 @@
 package ppai.sismos.boundary;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import ppai.sismos.services.GestorCierreOI;
 import ppai.sismos.observer.IObservadorCierreOI;
 
 import java.time.LocalDateTime;
@@ -30,16 +32,8 @@ public class InterfazEmail implements IObservadorCierreOI {
     /**
      * Constructor por defecto
      */
-    public InterfazEmail() {
-        // Constructor vacío
-    }
-    
-    /**
-     * Factory method para crear una nueva instancia
-     */
-    public static InterfazEmail newInstance() {
-        return new InterfazEmail();
-    }
+    @Autowired
+    private GestorCierreOI gestor;
     
     @Override
     public void enviarNotificacion(String identificacionSismografo, String nombreEstado, 
@@ -60,23 +54,67 @@ public class InterfazEmail implements IObservadorCierreOI {
     }
     
     /**
-     * Método específico para enviar el email a los destinatarios
+     * Método específico para enviar el email a los destinatarios.
+     * Equivalente a enviarMail() en C# que muestra un MessageBox.
+     * 
+     * En C#:
+     * MessageBox.Show($"Correo enviado a {email}.\n" +
+     *                 $"Sismógrafo: {identificadorSismografo}\n" +
+     *                 $"Estado: {nombreEstadoSismografoFueraServicio}\n" +
+     *                 $"Fecha y hora: {fechaHoraActual}\n");
      */
     private void enviarEmail() {
+        String mensaje = String.format(
+            "Sismógrafo: %s\n" +
+            "Estado: %s\n" +
+            "Fecha y hora: %s",
+            identificacionSismografo,
+            nombreEstado,
+            fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+        );
+        
         log.info("📨 ===== ENVIANDO EMAIL =====");
-        log.info("De: sistema@redsismica.com");
-        log.info("Asunto: Notificación de Cierre de Orden de Inspección");
-        log.info("Cuerpo del mensaje:");
-        log.info("─────────────────────────────────────────────────");
-        log.info("Identificación del Sismógrafo: {}", identificacionSismografo);
-        log.info("Estado: {}", nombreEstado);
-        log.info("Fecha y Hora de Registro: {}", fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
-        log.info("\nMotivos y Comentarios:");
-        log.info("{}", motivosYComentarios);
-        log.info("─────────────────────────────────────────────────");
+        log.info(mensaje);
         log.info("✅ Email enviado exitosamente");
         
-        // Aquí iría la integración real con servicio de email (JavaMail, SendGrid, etc.)
-        // Ejemplo: mailSender.send(construirMensaje());
+        // Mostrar ventana emergente (equivalente a MessageBox.Show en C#)
+        // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
+        final String[] dominioHolder = new String[1];
+        try {
+            dominioHolder[0] = gestor.obtenerDominioNotificacion();
+        } catch (Exception e) {
+            log.warn("No se pudo obtener dominio de notificación desde gestor: {}", e.getMessage());
+            dominioHolder[0] = "empleado@sismica.com";
+        }
+
+        if (javafx.application.Platform.isFxApplicationThread()) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Email Enviado");
+            alert.setHeaderText("Correo enviado a " + dominioHolder[0]);
+            alert.setContentText(mensaje);
+            log.info("Mostrando ventana de notificación por email (FX thread)...");
+            alert.showAndWait();
+        } else {
+            java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            javafx.application.Platform.runLater(() -> {
+                try {
+                    javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+                    alert.setTitle("Email Enviado");
+                    alert.setHeaderText("Correo enviado a " + dominioHolder[0]);
+                    alert.setContentText(mensaje);
+                    log.info("Mostrando ventana de notificación por email...");
+                    alert.showAndWait();
+                } finally {
+                    latch.countDown();
+                }
+            });
+
+            try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.error("Error esperando ventana de email", e);
+            }
+        }
     }
 }
