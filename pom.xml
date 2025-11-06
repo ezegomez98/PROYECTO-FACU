@@ -63,6 +63,7 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
+            <classifier>win</classifier>
         </dependency>
 
         <!-- JavaFX FXML -->
@@ -70,6 +71,7 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
+            <classifier>win</classifier>
         </dependency>
 
         <!-- Spring Boot Starter Test -->
@@ -117,6 +119,14 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>ppai.sismos.PPAISismosApplication</mainClass>
+                    <!-- Force platform for native JavaFX libs on Windows -->
+                    <platform>win</platform>
+                    <!-- JVM args to ensure module path and add modules if needed -->
+                    <jvmArgs>
+                        --add-exports=java.base/jdk.internal.loader=ALL-UNNAMED
+                    </jvmArgs>
+                    <!-- verbose helps troubleshooting when running with javafx:run -->
+                    <verbose>true</verbose>
                 </configuration>
             </plugin>
         </plugins>
