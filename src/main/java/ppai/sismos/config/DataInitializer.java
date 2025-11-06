@@ -65,8 +65,14 @@ public class DataInitializer {
                 .descripcionRol("Descripcion4")
                 .build();
         
+        Rol rolResponsableReparacion = Rol.builder()
+                .nombre("ResponsableEnReparacion")
+                .descripcionRol("Responsable de reparaciones de sismógrafos")
+                .build();
+        
         rolRepository.saveAll(List.of(rolResponsableInspecciones, rolAnalistaSismos, 
-                                       rolAnalistaSupervisor, rolEncargadoInstalaciones));
+                                       rolAnalistaSupervisor, rolEncargadoInstalaciones,
+                                       rolResponsableReparacion));
         log.info("✓ Roles creados");
         
         // 2. Crear empleados (del Data.cs original)
@@ -102,7 +108,33 @@ public class DataInitializer {
                 .rol(rolEncargadoInstalaciones)
                 .build();
         
-        empleadoRepository.saveAll(List.of(empleado1, empleado2, empleado3, empleado4));
+        // Responsables de Reparación
+        Empleado empleado5 = Empleado.builder()
+                .nombre("Carlos")
+                .apellido("Rodríguez")
+                .mail("carlos.rodriguez@redsismica.com")
+                .telefono("3891567")
+                .rol(rolResponsableReparacion)
+                .build();
+        
+        Empleado empleado6 = Empleado.builder()
+                .nombre("Ana")
+                .apellido("Martínez")
+                .mail("ana.martinez@redsismica.com")
+                .telefono("3891890")
+                .rol(rolResponsableReparacion)
+                .build();
+        
+        Empleado empleado7 = Empleado.builder()
+                .nombre("Miguel")
+                .apellido("Fernández")
+                .mail("miguel.fernandez@redsismica.com")
+                .telefono("3892123")
+                .rol(rolResponsableReparacion)
+                .build();
+        
+        empleadoRepository.saveAll(List.of(empleado1, empleado2, empleado3, empleado4,
+                                           empleado5, empleado6, empleado7));
         log.info("✓ Empleados creados");
         
         // 3. Crear usuarios (del Data.cs original)
@@ -478,8 +510,12 @@ public class DataInitializer {
         log.info("Datos cargados:");
         log.info("  - Usuarios: germanvelez/0001, marcelacattaneo/0002, salvadorbarbera/0003, federicomizzau/0004");
         log.info("  - Usuario logueado: Germán Vélez (ResponsableDeInspecciones)");
-        log.info("  - Empleados: 4 (Germán Vélez, Marcela Cattaneo, Salvador Barbera, Federico Mizzau)");
-        log.info("  - Roles: 4");
+        log.info("  - Empleados: 7 (incluye 3 Responsables de Reparación)");
+        log.info("  - Responsables de Reparación:");
+        log.info("      • Carlos Rodríguez (carlos.rodriguez@redsismica.com)");
+        log.info("      • Ana Martínez (ana.martinez@redsismica.com)");
+        log.info("      • Miguel Fernández (miguel.fernandez@redsismica.com)");
+        log.info("  - Roles: 5 (incluye ResponsableEnReparacion)");
         log.info("  - Estados OI: 4");
         log.info("  - Estados Sismógrafo: 10");
         log.info("  - Motivos: 5");

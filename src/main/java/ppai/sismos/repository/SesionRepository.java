@@ -20,17 +20,10 @@ public interface SesionRepository extends JpaRepository<Sesion, Long> {
      * @return Optional con la sesión activa si existe
      */
     @Query("SELECT s FROM Sesion s " +
-           "LEFT JOIN FETCH s.usuarioLogueado u " +
-           "LEFT JOIN FETCH u.empleado e " +
-           "LEFT JOIN FETCH e.rol " +
-           "WHERE s.fechaFin IS NULL " +
-           "ORDER BY s.fechaInicio DESC")
+            "LEFT JOIN FETCH s.usuarioLogueado u " +
+            "LEFT JOIN FETCH u.empleado e " +
+            "LEFT JOIN FETCH e.rol " +
+            "WHERE s.fechaFin IS NULL " +
+            "ORDER BY s.fechaInicio DESC")
     Optional<Sesion> findSesionActiva();
-    
-    /**
-     * Busca sesiones por usuario.
-     * @param usuarioId ID del usuario
-     * @return Lista de sesiones del usuario
-     */
-    java.util.List<Sesion> findByUsuarioLogueadoId(Long usuarioId);
 }

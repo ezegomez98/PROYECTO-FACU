@@ -7,7 +7,10 @@ import javafx.stage.Stage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import ppai.sismos.boundary.InterfazEmail;
+import ppai.sismos.boundary.InterfazMonitor;
 import ppai.sismos.controllers.PantallaCierreOI;
+import ppai.sismos.services.GestorCierreOI;
 
 /**
  * Clase principal de la aplicación Spring Boot + JavaFX.
@@ -32,6 +35,9 @@ public class PPAISismosApplication extends Application {
             log.info("===========================================");
             log.info("PPAI Red Sísmica - Iniciando interfaz JavaFX");
             log.info("===========================================");
+            
+            // Suscribir observadores al gestor (Patrón Observer)
+            suscribirObservadores();
             
             // Obtener el controlador desde el contexto de Spring
             PantallaCierreOI pantalla = springContext.getBean(PantallaCierreOI.class);
@@ -63,6 +69,26 @@ public class PPAISismosApplication extends Application {
     @Override
     public void stop() {
         springContext.close();
+    }
+    
+    /**
+     * Suscribe los observadores (InterfazEmail e InterfazMonitor) al GestorCierreOI
+     * para que reciban notificaciones cuando se cierre una Orden de Inspección.
+     */
+    private void suscribirObservadores() {
+        log.info("📋 Suscribiendo observadores al GestorCierreOI...");
+        
+        GestorCierreOI gestor = springContext.getBean(GestorCierreOI.class);
+        InterfazEmail interfazEmail = springContext.getBean(InterfazEmail.class);
+        InterfazMonitor interfazMonitor = springContext.getBean(InterfazMonitor.class);
+        
+        // Suscribir observadores (Patrón Observer)
+        gestor.suscribir(interfazEmail);
+        gestor.suscribir(interfazMonitor);
+        
+        log.info("✅ Observadores suscritos correctamente:");
+        log.info("   - InterfazEmail (notificaciones por correo)");
+        log.info("   - InterfazMonitor (publicación en monitores CCRS)");
     }
 
     public static void main(String[] args) {

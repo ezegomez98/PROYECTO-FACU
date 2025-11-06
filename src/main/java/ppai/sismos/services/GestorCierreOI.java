@@ -6,20 +6,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ppai.sismos.dto.MotivoYComentario;
 import ppai.sismos.models.*;
+import ppai.sismos.observer.IObservadorCierreOI;
+import ppai.sismos.observer.ISujeto;
 import ppai.sismos.repository.*;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * Servicio GestorCierreOI - Gestiona el caso de uso "Cerrar Orden de Inspección".
+ * Implementa el patrón Observer como Sujeto que notifica a observadores
+ * cuando se cierra una Orden de Inspección.
  * Migrado desde C# PPAISismos.Gestor.GestorCierreOI
  */
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class GestorCierreOI {
+public class GestorCierreOI implements ISujeto {
     
     // Inyección de dependencias (repositorios)
     private final SesionRepository sesionRepository;
@@ -29,7 +34,15 @@ public class GestorCierreOI {
     private final MotivoTipoRepository motivoTipoRepository;
     private final EstadoOIRepository estadoOIRepository;
     private final EstadoSismografoRepository estadoSismografoRepository;
-    private final EstacionSismologicaRepository estacionRepository;
+    
+    // Patrón Observer: lista de observadores
+    private final List<IObservadorCierreOI> observadores = new ArrayList<>();
+    
+    // Atributos para notificación según Observación 2
+    private String identificacionSismografo;
+    private String nombreEstado;
+    private LocalDateTime fechaYHoraRegistro;
+    private String motivosYComentarios;
     
     // Atributos de sesión
     private Sesion sesionActual;
@@ -38,7 +51,6 @@ public class GestorCierreOI {
     // Atributos para orden seleccionada
     private OrdenDeInspeccion ordenSeleccionada;
     private Sismografo sismografoSeleccionado;
-    private String nombreEstacionSeleccionada;
     private String observacionIngresada;
     
     // Lista de motivos y comentarios seleccionados
@@ -126,7 +138,6 @@ public class GestorCierreOI {
         DatosOrdenParaPantalla seleccion = listaOrdenes.get(row);
         ordenSeleccionada = seleccion.getOrden();
         sismografoSeleccionado = seleccion.getSismografo();
-        nombreEstacionSeleccionada = seleccion.getNombreEstacion();
         
         log.info("Orden seleccionada: {}", ordenSeleccionada.getNumeroOrden());
     }
@@ -199,8 +210,56 @@ public class GestorCierreOI {
         // Poner sismógrafo fuera de servicio
         ponerSismografoFueraServicio(estadoSismografoFueraServicio, fechaHoraActual);
         
+        // PASO 13: Preparar y enviar notificaciones (Patrón Observer)
+        prepararNotificacion(fechaHoraActual);
+        notificar();
+        
         log.info("Orden de inspección {} cerrada exitosamente", ordenSeleccionada.getNumeroOrden());
         return true;
+    }
+    
+    /**
+     * Obtiene el texto de la última notificación enviada.
+     * @return Texto de notificación con los 4 campos requeridos
+     */
+    public String obtenerTextoNotificacion() {
+        StringBuilder texto = new StringBuilder();
+        texto.append("Identificación del Sismógrafo: ").append(identificacionSismografo).append("\n");
+        texto.append("Estado: ").append(nombreEstado).append("\n");
+        texto.append("Fecha y Hora de Registro: ")
+             .append(fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")))
+             .append("\n\n");
+        texto.append("Motivos:\n").append(motivosYComentarios);
+        return texto.toString();
+    }
+    
+    /**
+     * Obtiene la fecha y hora de la última notificación.
+     * @return LocalDateTime de la notificación
+     */
+    public LocalDateTime obtenerFechaHoraNotificacion() {
+        return fechaYHoraRegistro;
+    }
+    
+    /**
+     * Obtiene el dominio (destinatarios) de la última notificación.
+     * @return Dominio de la notificación
+     */
+    public String obtenerDominioNotificacion() {
+        List<Empleado> responsablesReparacion = empleadoRepository.findByRolNombre("ResponsableEnReparacion");
+        String emails = responsablesReparacion.stream()
+                .map(Empleado::getMail)
+                .filter(mail -> mail != null && !mail.isEmpty())
+                .collect(Collectors.joining(", "));
+        return emails.isEmpty() ? "No hay responsables registrados" : emails;
+    }
+    
+    /**
+     * Obtiene el número de observadores suscritos.
+     * @return Cantidad de observadores
+     */
+    public int obtenerCantidadObservadores() {
+        return observadores.size();
     }
     
     /**
@@ -303,5 +362,126 @@ public class GestorCierreOI {
         sismografoRepository.save(sismografoSeleccionado);
         
         log.info("Sismógrafo {} puesto fuera de servicio", sismografoSeleccionado.getIdentificador());
+    }
+    
+    // ============================================================================
+    // Métodos del Patrón Observer (ISujeto)
+    // ============================================================================
+    
+    /**
+     * Suscribe un observador para recibir notificaciones de cierre de OI.
+     * @param observador El observador a suscribir
+     */
+    @Override
+    public void suscribir(IObservadorCierreOI observador) {
+        if (!observadores.contains(observador)) {
+            observadores.add(observador);
+            log.debug("Observador suscrito: {}", observador.getClass().getSimpleName());
+        }
+    }
+    
+    /**
+     * Quita un observador de la lista de suscritos.
+     * @param observador El observador a quitar
+     */
+    @Override
+    public void quitar(IObservadorCierreOI observador) {
+        if (observadores.remove(observador)) {
+            log.debug("Observador removido: {}", observador.getClass().getSimpleName());
+        }
+    }
+    
+    /**
+     * Notifica a todos los observadores suscritos con los datos de la notificación.
+     * Implementa el paso 13 del caso de uso: enviar notificación por email y monitores.
+     */
+    @Override
+    public void notificar() {
+        if (observadores.isEmpty()) {
+            log.warn("⚠️  No hay observadores suscritos para notificar");
+            return;
+        }
+        
+        // Construir texto de notificación con los 4 campos
+        StringBuilder texto = new StringBuilder();
+        texto.append("Identificación del Sismógrafo: ").append(identificacionSismografo).append("\n");
+        texto.append("Estado: ").append(nombreEstado).append("\n");
+        texto.append("Fecha y Hora de Registro: ")
+             .append(fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")))
+             .append("\n\n");
+        texto.append("Motivos:\n").append(motivosYComentarios);
+        
+        String textoNotificacion = texto.toString();
+        
+        // Buscar emails de responsables de reparación para el dominio
+        List<Empleado> responsablesReparacion = empleadoRepository.findByRolNombre("ResponsableEnReparacion");
+        String dominio = responsablesReparacion.stream()
+                .map(Empleado::getMail)
+                .filter(mail -> mail != null && !mail.isEmpty())
+                .collect(Collectors.joining(", "));
+        
+        if (dominio.isEmpty()) {
+            dominio = "No hay responsables registrados";
+        }
+        
+        String formaNotificacion = "Email y Monitores CCRS";
+        
+        log.info("📢 Notificando a {} observador(es)...", observadores.size());
+        
+        // Loop: Para cada interfaz, notificar
+        for (IObservadorCierreOI observador : observadores) {
+            log.debug("   → Notificando a: {}", observador.getClass().getSimpleName());
+            observador.enviarNotificacion(
+                textoNotificacion, 
+                fechaYHoraRegistro, 
+                dominio, 
+                formaNotificacion
+            );
+        }
+        
+        log.info("✅ Notificación completada a todos los observadores");
+    }
+    
+    /**
+     * Prepara el contenido de la notificación según Observación 2 del CU:
+     * - Identificación del sismógrafo
+     * - Nombre del estado "Fuera de Servicio"
+     * - Fecha y hora de registro del nuevo estado
+     * - Motivos y comentarios asociados al cambio
+     */
+    private void prepararNotificacion(LocalDateTime fechaHoraActual) {
+        // 1. Identificación del sismógrafo
+        this.identificacionSismografo = sismografoSeleccionado.getIdentificador();
+        
+        // 2. Nombre del estado
+        this.nombreEstado = "Fuera de Servicio";
+        
+        // 3. Fecha y hora de registro del nuevo estado
+        this.fechaYHoraRegistro = fechaHoraActual;
+        
+        // 4. Motivos y comentarios asociados al cambio
+        StringBuilder motivos = new StringBuilder();
+        int i = 1;
+        for (MotivoYComentario mc : motivosSeleccionadosConComentarios) {
+            motivos.append(i++).append(". ").append(mc.motivo().getDescripcion());
+            
+            // Agregar comentario si existe
+            if (mc.comentario() != null && !mc.comentario().trim().isEmpty()) {
+                motivos.append(" - Comentario: ").append(mc.comentario());
+            }
+            motivos.append("\n");
+        }
+        this.motivosYComentarios = motivos.toString().trim();
+        
+        // Buscar emails de responsables de reparación para el dominio
+        List<Empleado> responsablesReparacion = empleadoRepository.findByRolNombre("ResponsableEnReparacion");
+        String emails = responsablesReparacion.stream()
+                .map(Empleado::getMail)
+                .filter(mail -> mail != null && !mail.isEmpty())
+                .collect(Collectors.joining(", "));
+        
+        String dominio = emails.isEmpty() ? "No hay responsables registrados" : emails;
+        
+        log.info("📧 Notificación preparada para: {}", dominio);
     }
 }

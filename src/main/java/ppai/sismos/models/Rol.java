@@ -24,9 +24,4 @@ public class Rol {
     
     @Column(name = "descripcion_rol")
     private String descripcionRol;
-    
-    // Método de negocio migrado de C#
-    public boolean esResponsable() {
-        return "ResponsableEnReparacion".equals(nombre);
-    }
 }

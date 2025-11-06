@@ -12,7 +12,6 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import ppai.sismos.dto.MotivoYComentario;
 import ppai.sismos.services.DatosOrdenParaPantalla;
 import ppai.sismos.services.GestorCierreOI;
@@ -335,11 +334,8 @@ public class PantallaCierreOI {
             gestor.tomarMotivosYComentarios(motivosYComentarios);
             gestor.tomarConfirmacion();
             
-            // Mostrar éxito
-            mostrarExito("Cierre Exitoso", 
-                String.format("La orden #%d ha sido cerrada exitosamente.\n\n" +
-                    "El sismógrafo ha sido puesto fuera de servicio.",
-                    ordenSeleccionada.getNumeroOrden()));
+            // Mostrar diálogo de notificaciones
+            mostrarDialogoNotificaciones();
             
             // Recargar órdenes
             limpiarFormulario();
@@ -361,14 +357,6 @@ public class PantallaCierreOI {
         lblEstado.setText("Seleccione una orden para continuar");
     }
 
-    private void mostrarExito(String titulo, String mensaje) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensaje);
-        alert.showAndWait();
-    }
-
     private void mostrarAdvertencia(String titulo, String mensaje) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle(titulo);
@@ -383,5 +371,145 @@ public class PantallaCierreOI {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+    
+    /**
+     * Muestra un diálogo emergente con las notificaciones enviadas después del cierre de la orden.
+     */
+    private void mostrarDialogoNotificaciones() {
+        // Crear Stage para el diálogo
+        Stage dialogStage = new Stage();
+        dialogStage.setTitle("Notificaciones Enviadas");
+        dialogStage.initOwner(stage);
+        dialogStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+        dialogStage.setResizable(false);
+        
+        // Contenedor principal
+        VBox mainContainer = new VBox(20);
+        mainContainer.setPadding(new Insets(20));
+        mainContainer.setStyle("-fx-background-color: #f8f9fa;");
+        
+        // Título
+        Label lblTitulo = new Label("✅ Cierre Exitoso");
+        lblTitulo.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #27ae60;");
+        
+        Label lblSubtitulo = new Label(String.format("La orden #%d ha sido cerrada exitosamente", 
+            ordenSeleccionada.getNumeroOrden()));
+        lblSubtitulo.setStyle("-fx-font-size: 14px; -fx-text-fill: #555;");
+        lblSubtitulo.setWrapText(true);
+        
+        Separator sep1 = new Separator();
+        
+        // Información del sismógrafo
+        VBox infoBox = new VBox(10);
+        infoBox.setPadding(new Insets(15));
+        infoBox.setStyle("-fx-background-color: white; -fx-border-color: #dee2e6; -fx-border-width: 1; -fx-border-radius: 5; -fx-background-radius: 5;");
+        
+        Label lblInfoTitulo = new Label("📊 Estado del Sismógrafo");
+        lblInfoTitulo.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+        
+        String textoNotificacion = gestor.obtenerTextoNotificacion();
+        
+        // Calcular altura necesaria basada en el número de líneas
+        int numLineas = textoNotificacion.split("\n").length;
+        int alturaCalculada = Math.max(150, numLineas * 20 + 20); // Mínimo 150px, 20px por línea + margen
+        
+        TextArea txtInfo = new TextArea(textoNotificacion);
+        txtInfo.setEditable(false);
+        txtInfo.setWrapText(true);
+        txtInfo.setPrefHeight(alturaCalculada);
+        txtInfo.setMaxHeight(alturaCalculada);
+        txtInfo.setMinHeight(alturaCalculada);
+        txtInfo.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 12px; -fx-control-inner-background: #f8f9fa;");
+        
+        infoBox.getChildren().addAll(lblInfoTitulo, txtInfo);
+        
+        Separator sep2 = new Separator();
+        
+        // Información de notificaciones enviadas (COMPACTA)
+        VBox notifBox = new VBox(10);
+        notifBox.setPadding(new Insets(15));
+        notifBox.setStyle("-fx-background-color: white; -fx-border-color: #dee2e6; -fx-border-width: 1; -fx-border-radius: 5; -fx-background-radius: 5;");
+        
+        Label lblNotifTitulo = new Label("📧 Notificaciones Enviadas");
+        lblNotifTitulo.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+        
+        int cantObservadores = gestor.obtenerCantidadObservadores();
+        String dominioNotif = gestor.obtenerDominioNotificacion();
+        
+        Label lblCantidad = new Label(String.format("Se notificó a %d sistema(s):", cantObservadores));
+        lblCantidad.setStyle("-fx-font-size: 12px; -fx-text-fill: #555;");
+        
+        VBox listaSistemas = new VBox(10);
+        listaSistemas.setPadding(new Insets(8, 0, 0, 15));
+        
+        // ========== 1. SISTEMA DE EMAIL ==========
+        VBox sistema1Box = new VBox(5);
+        sistema1Box.setPadding(new Insets(8, 12, 8, 12));
+        sistema1Box.setStyle("-fx-background-color: #f0f8ff; -fx-border-color: #2196f3; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4;");
+        
+        // Título del sistema 1
+        Label lblSistema1 = new Label("1. Sistema de Email �");
+        lblSistema1.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #0d47a1;");
+        
+        // Sub-lista de emails
+        VBox emailsSubList = new VBox(2);
+        emailsSubList.setPadding(new Insets(5, 0, 0, 15));
+        
+        String[] emails = dominioNotif.split(",\\s*");
+        int emailCounter = 1;
+        for (String email : emails) {
+            Label lblEmail = new Label(String.format("%d.%d %s", 1, emailCounter, email.trim()));
+            lblEmail.setStyle("-fx-font-size: 10px; -fx-text-fill: #1565c0;");
+            emailsSubList.getChildren().add(lblEmail);
+            emailCounter++;
+        }
+        
+        sistema1Box.getChildren().addAll(lblSistema1, emailsSubList);
+        
+        // ========== 2. SISTEMA DE MONITORES CCRS ==========
+        VBox sistema2Box = new VBox(5);
+        sistema2Box.setPadding(new Insets(8, 12, 8, 12));
+        sistema2Box.setStyle("-fx-background-color: #f0f8ff; -fx-border-color: #2196f3; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4;");
+        
+        // Título del sistema 2
+        Label lblSistema2 = new Label("2. Sistema de Monitores CCRS 🖥️");
+        lblSistema2.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #0d47a1;");
+        
+        // Destino
+        Label lblMonitorDestino = new Label("2.1 Centro de Control");
+        lblMonitorDestino.setStyle("-fx-font-size: 10px; -fx-text-fill: #1565c0; -fx-padding: 5 0 0 15;");
+        
+        sistema2Box.getChildren().addAll(lblSistema2, lblMonitorDestino);
+        
+        listaSistemas.getChildren().addAll(sistema1Box, sistema2Box);
+        
+        // Fecha y hora de notificación
+        LocalDateTime fechaHoraNotif = gestor.obtenerFechaHoraNotificacion();
+        Label lblFechaHora = new Label(String.format("🕐 Notificado: %s", 
+            fechaHoraNotif.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))));
+        lblFechaHora.setStyle("-fx-font-size: 11px; -fx-text-fill: #666; -fx-padding: 8 0 0 0;");
+        
+        notifBox.getChildren().addAll(lblNotifTitulo, lblCantidad, listaSistemas, lblFechaHora);
+        
+        // Botón de cerrar
+        Button btnCerrar = new Button("Aceptar");
+        btnCerrar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10 30;");
+        btnCerrar.setOnAction(e -> dialogStage.close());
+        btnCerrar.setDefaultButton(true);
+        
+        HBox buttonBox = new HBox(btnCerrar);
+        buttonBox.setAlignment(Pos.CENTER);
+        
+        // Agregar todo al contenedor principal
+        mainContainer.getChildren().addAll(
+            lblTitulo, lblSubtitulo, sep1, 
+            infoBox, sep2, notifBox, buttonBox
+        );
+        
+        // Crear escena y mostrar
+        Scene dialogScene = new Scene(mainContainer, 750, 820);
+        dialogStage.setScene(dialogScene);
+        dialogStage.showAndWait();
     }
 }

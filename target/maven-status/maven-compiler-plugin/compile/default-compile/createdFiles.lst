@@ -7,14 +7,17 @@ ppai\sismos\repository\UsuarioRepository.class
 ppai\sismos\services\DatosOrdenParaPantalla.class
 ppai\sismos\models\EstadoSismografo.class
 ppai\sismos\models\EstacionSismologica.class
+ppai\sismos\observer\IObservadorCierreOI.class
 ppai\sismos\models\Rol.class
 ppai\sismos\repository\SismografoRepository.class
 ppai\sismos\repository\RolRepository.class
 ppai\sismos\services\GestorCierreOI.class
 ppai\sismos\models\MotivoFueraServicio$MotivoFueraServicioBuilder.class
+ppai\sismos\boundary\InterfazEmail.class
 ppai\sismos\repository\OrdenDeInspeccionRepository.class
 ppai\sismos\repository\EstacionSismologicaRepository.class
 ppai\sismos\models\EstadoSismografo$EstadoSismografoBuilder.class
+ppai\sismos\boundary\InterfazMonitor.class
 ppai\sismos\SpringConfig.class
 ppai\sismos\dto\MotivoYComentario.class
 ppai\sismos\models\CambioEstadoSismografo.class
@@ -26,6 +29,7 @@ ppai\sismos\repository\EstadoSismografoRepository.class
 ppai\sismos\models\Sismografo.class
 ppai\sismos\models\Empleado$EmpleadoBuilder.class
 ppai\sismos\models\MotivoTipo$MotivoTipoBuilder.class
+ppai\sismos\observer\ISujeto.class
 ppai\sismos\models\MotivoTipo.class
 ppai\sismos\models\OrdenDeInspeccion.class
 ppai\sismos\models\Sesion$SesionBuilder.class
