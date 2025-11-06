@@ -4,88 +4,63 @@
 ' Paquete: Interfaces
 class PantallaCierreOI <<boundary>> {
     - gestorCerrarOI: GestorCierreIO
-    dataGridOrdenes
-
-    labelObservacion
-    textBoxObservaciones
-    btnGuardarObservacion
-
-    labelMotivosFueraServicio
-    checkedListBoxMotivos
-    buttonConfirmarMotivos
-    labelComentario
-    textBoxComentario
-    btnGuardarComentario
-
-    btnConfirmarCierreOI
+    - tableOrdenes: TableView
+    - txtObservacion: TextArea
+    - panelMotivos: VBox
+    - btnConfirmar: Button
+    - lblEstado: Label
 
     seleccionOpcionCerrarOI()
     habilitarPantalla()
-
-    solicitarSeleccionOI(lista: List<(int, DateTime, string, int)>)
+    solicitarSeleccionOI(lista: List<DatosOrdenParaPantalla>)
     ordenSeleccionada(row: int)
     solicitarObservacion(numeroOrden: int)
     observacionIngresada(observacion: string)
-
     solicitarSeleccionTipoMotivo()
     seleccionTipoMotivo()
     solicitarComentarioParaMotivoActual()
     ingresarComentario()
-    solicitarConfimarcion()
+    solicitarConfirmacion()
     confirmar()
-
-
+    mostrarDialogoNotificaciones(texto: String, dominio: String, fechaHora: LocalDateTime)
+    mostrarAdvertencia(titulo: String, mensaje: String)
+    mostrarError(titulo: String, mensaje: String)
 }
 
-' Paquete: Gestor
+' Paquete: Gestor (implementa patrón Observer como ISujeto)
 class GestorCierreOI <<control>> {
-    - pantallaCierreOI: PantallaCierreOI
-    sesionActual: Sesion
-    empleadoLogueado: Empleado
-
-    ordenesDeInspeccion: List<OrdenDeInspeccion>
-    estacionSismologicaOI: EstacionSismologica
-    nombreES : string
-    sismografos: List<Sismografo>
+    - sesionActual: Sesion
+    - empleadoLogueado: Empleado
+    - ordenSeleccionada: OrdenDeInspeccion
+    - sismografoSeleccionado: Sismografo
+    - observacionIngresada: String
+    - motivosSeleccionadosConComentarios: List<MotivoYComentario>
     
-    nroOrden
-    fechaFinalizacion
-    identificadorSismografo
-   
-    ordenesRealizadasConSismografoYEstacion: List<Tuple>
-    listaParaPantalla
-
+    ' Atributos para notificación (Observación 2)
+    - identificacionSismografo: String
+    - nombreEstado: String
+    - fechaYHoraRegistro: LocalDateTime
+    - motivosYComentarios: String
     
-    ordenSeleccionada: Tuple
-    numeroOrdenSeleccionada
-    observacionIngresada
-
-    listaTipoMotivo
-    descripcionTipoMotivo
-    motivosSeleccionadosConComentarios
+    ' Patrón Observer
+    - observadores: List<IObservadorCierreOI>
     
-
-    cerrarOI()
-    obtenerEmpleado(): Empleado
-    obtenerOrdenesRealizadasDeEmpleado(empleado: Empleado)
-    ordenarListaOIPorFechaFinalizacion()
-
-    tomarOrdenSeleccionada(row: int)
-    tomarObservacion(observacion: string)
-
-    buscarTipoMotivo()
-    tomarMotivosYComentario()
-    tomarConfirmacion()
-
-    validarDatosMinimos()
-    buscarEstadoOICerrada()
-
-    getFechaHoraActual()
-    actualizarOrden()
-
-    buscarEstadoSismografoFueraServicio()
-    ponerSismografoFueraServicio()
+    + cerrarOI(): List<DatosOrdenParaPantalla>
+    + obtenerEmpleado(): Empleado
+    + tomarOrdenSeleccionada(seleccion: DatosOrdenParaPantalla)
+    + tomarObservacion(observacion: String)
+    + buscarTipoMotivo(): List<MotivoTipo>
+    + tomarMotivosYComentario(motivos: List<MotivoYComentario>)
+    + tomarConfirmacion()
     
+    - prepararNotificacion(fechaHora: LocalDateTime)
+    - obtenerTextoNotificacion(): String
+    - obtenerDominioNotificacion(): String
+    
+    ' Métodos del patrón Observer (ISujeto)
+    + notificar()
+    + suscribir(observador: IObservadorCierreOI)
+    + quitar(observador: IObservadorCierreOI)
 }
 
 ' Paquete: Entidades
@@ -119,7 +94,6 @@ class Rol <<entity>>{
 - id: Long
 - nombre
 - descripcionRol
-+ esResponsable()
 }
 
 class OrdenDeInspeccion <<entity>> {
@@ -226,36 +200,66 @@ class DatosOrdenParaPantalla <<record>> {
    + fechaFinalizacion: LocalDateTime
    + nombreEstacionSismologica: String
    + identificadorSismografo: int
+   + ordenDeInspeccion: OrdenDeInspeccion
+   + sismografo: Sismografo
 }
 
-' Relaciones
-PantallaCierreOI ..> GestorCierreOI
-GestorCierreOI ..> PantallaCierreOI
-GestorCierreOI ..> Sesion
-GestorCierreOI ..> OrdenDeInspeccion
-GestorCierreOI ..> Sismografo
-GestorCierreOI ..> MotivoTipo
-GestorCierreOI ..> EstadoOI
-GestorCierreOI ..> EstadoSismografo
-GestorCierreOI ..> Empleado
-PantallaCierreOI ..> DatosOrdenParaPantalla
-PantallaCierreOI ..> MotivoYComentario
-GestorCierreOI ..> DatosOrdenParaPantalla
-GestorCierreOI ..> MotivoYComentario
-Sesion --> "1 " Usuario
-Usuario --> "1   " Empleado
-Empleado --> "1 " Rol
-OrdenDeInspeccion --> "1     " EstacionSismologica
-OrdenDeInspeccion --> "1 " EstadoOI
-OrdenDeInspeccion --> "    1" Empleado
-Sismografo --> "1 " EstacionSismologica
-Sismografo --> "1..*  " CambioEstadoSismografo
-CambioEstadoSismografo --> "1   " EstadoSismografo
-CambioEstadoSismografo --> "1   " Empleado : responsableInspeccion
-CambioEstadoSismografo --> "1   " Sismografo
+' Paquete: Observer Pattern
+interface ISujeto <<interface>> {
+   + notificar()
+   + suscribir(observador: IObservadorCierreOI)
+   + quitar(observador: IObservadorCierreOI)
+}
 
-MotivoFueraServicio --> "1    "  MotivoTipo
-MotivoFueraServicio --> "1    "  CambioEstadoSismografo
-CambioEstadoSismografo --> "0..*  " MotivoFueraServicio
+interface IObservadorCierreOI <<interface>> {
+   + enviarNotificacion(texto: String, fechaYHora: LocalDateTime, dominio: String, formaNotificacion: String)
+}
+
+class InterfazEmail <<boundary>> {
+   + enviarNotificacion(texto: String, fechaYHora: LocalDateTime, dominio: String, formaNotificacion: String)
+}
+
+class InterfazMonitor <<boundary>> {
+   + enviarNotificacion(texto: String, fechaYHora: LocalDateTime, dominio: String, formaNotificacion: String)
+}
+
+' Relaciones principales
+PantallaCierreOI ..> GestorCierreOI : usa
+GestorCierreOI ..> PantallaCierreOI : solicita
+PantallaCierreOI ..> DatosOrdenParaPantalla : muestra
+PantallaCierreOI ..> MotivoYComentario : recibe
+GestorCierreOI ..> DatosOrdenParaPantalla : crea
+GestorCierreOI ..> MotivoYComentario : usa
+
+' Relaciones con entidades
+GestorCierreOI ..> Sesion : consulta
+GestorCierreOI ..> OrdenDeInspeccion : actualiza
+GestorCierreOI ..> Sismografo : actualiza
+GestorCierreOI ..> MotivoTipo : consulta
+GestorCierreOI ..> EstadoOI : consulta
+GestorCierreOI ..> EstadoSismografo : consulta
+GestorCierreOI ..> Empleado : obtiene
+
+' Patrón Observer
+GestorCierreOI ..|> ISujeto : implements
+InterfazEmail ..|> IObservadorCierreOI : implements
+InterfazMonitor ..|> IObservadorCierreOI : implements
+GestorCierreOI --> "*" IObservadorCierreOI : notifica
+
+' Relaciones entre entidades
+Sesion --> "1 " Usuario
+Usuario --> "1 " Empleado
+Empleado --> "1 " Rol
+OrdenDeInspeccion --> "1 " EstacionSismologica
+OrdenDeInspeccion --> "1 " EstadoOI
+OrdenDeInspeccion --> "1" Empleado
+Sismografo --> "1 " EstacionSismologica
+Sismografo --> "1..*" CambioEstadoSismografo
+CambioEstadoSismografo --> "1" EstadoSismografo
+CambioEstadoSismografo --> "1" Empleado : responsableInspeccion
+CambioEstadoSismografo --> "1" Sismografo
+CambioEstadoSismografo --> "0..*" MotivoFueraServicio
+MotivoFueraServicio --> "1" MotivoTipo
+MotivoFueraServicio --> "1" CambioEstadoSismografo
 
 @enduml

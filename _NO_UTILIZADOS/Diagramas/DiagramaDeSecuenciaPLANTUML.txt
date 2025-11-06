@@ -240,34 +240,42 @@ note right: MotivoFueraServicio ahora tiene\nrelación bidireccional con CambioE
 deactivate nuevoCambioEstado
 end
 
-gestor -> gestor : buscarMailResponsableEnReparacion()
+gestor -> gestor : prepararNotificacion(fechaHoraActual)
 activate gestor #white
+note right: Prepara atributos de notificación:\n- identificacionSismografo\n- nombreEstado\n- fechaYHoraRegistro\n- motivosYComentarios
 deactivate gestor
-loop mientras existan Empleados
-gestor -> empleado : buscarResponasble()
-activate empleado #white
-empleado -> rol : esResponsable()
-activate rol #white
-deactivate empleado
-deactivate rol
 
-gestor -> empleado : getMail()
-activate empleado #white
-deactivate empleado
+gestor -> gestor : notificar()
+activate gestor #white
+note right: Implementación del patrón Observer
+deactivate gestor
+
+gestor -> gestor : obtenerTextoNotificacion()
+activate gestor #white
+note right: Formatea los 4 campos requeridos\npor Observación 2
+deactivate gestor
+
+gestor -> gestor : obtenerDominioNotificacion()
+activate gestor #white
+note right: Obtiene emails de ResponsableEnReparacion\nfiltrando por rol.nombre
+deactivate gestor
+
+loop por cada observador
+    gestor -> interfazMail : enviarNotificacion(texto, fechaYHora, dominio, "email")
+    activate interfazMail #white
+    note right: Simula envío de email\n(log en consola)
+    deactivate interfazMail
+    
+    gestor -> monitor : enviarNotificacion(texto, fechaYHora, dominio, "monitor")
+    activate monitor #white
+    note right: Simula publicación en monitores CCRS\n(log en consola)
+    deactivate monitor
 end
-gestor -> gestor : notificarMail()
-activate gestor #white
-deactivate gestor
-gestor -> interfazMail : enviarMail()
-activate interfazMail #white
 
-
-gestor -> gestor : notificarMonitores()
-activate gestor #white
-deactivate gestor
-loop mientras haya monitores
-gestor --> monitor** : publicar()
-end
+gestor -> pantalla : mostrarDialogoNotificaciones(texto, dominio, fechaYHora)
+activate pantalla #white
+note right: Muestra ventana modal con:\n- Información del sismógrafo\n- Sistemas notificados (Email y Monitor)\n- Destinatarios
+deactivate pantalla
 
 gestor -> gestor : finCU()
 activate gestor #white
