@@ -212,15 +212,36 @@ interface ISujeto <<interface>> {
 }
 
 interface IObservadorCierreOI <<interface>> {
-   + enviarNotificacion(texto: String, fechaYHora: LocalDateTime, dominio: String, formaNotificacion: String)
+   + enviarNotificacion(identificacionSismografo: String,
+                       nombreEstado: String,
+                       fechaYHoraRegistro: LocalDateTime,
+                       motivosYComentarios: String)
 }
 
 class InterfazEmail <<boundary>> {
-   + enviarNotificacion(texto: String, fechaYHora: LocalDateTime, dominio: String, formaNotificacion: String)
+   - identificacionSismografo: String
+   - nombreEstado: String
+   - fechaYHoraRegistro: LocalDateTime
+   - motivosYComentarios: String
+   
+   + enviarNotificacion(identificacionSismografo: String,
+                       nombreEstado: String,
+                       fechaYHoraRegistro: LocalDateTime,
+                       motivosYComentarios: String)
+   - enviarEmail()
 }
 
 class InterfazMonitor <<boundary>> {
-   + enviarNotificacion(texto: String, fechaYHora: LocalDateTime, dominio: String, formaNotificacion: String)
+   - identificacionSismografo: String
+   - nombreEstado: String
+   - fechaYHoraRegistro: LocalDateTime
+   - motivosYComentarios: String
+   
+   + enviarNotificacion(identificacionSismografo: String,
+                       nombreEstado: String,
+                       fechaYHoraRegistro: LocalDateTime,
+                       motivosYComentarios: String)
+   - publicar()
 }
 
 ' Relaciones principales

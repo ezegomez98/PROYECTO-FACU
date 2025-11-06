@@ -244,11 +244,23 @@ gestor -> gestor : prepararNotificacion(fechaHoraActual)
 activate gestor #white
 note right: Prepara atributos de notificación:\n- identificacionSismografo\n- nombreEstado\n- fechaYHoraRegistro\n- motivosYComentarios
 deactivate gestor
-
 gestor -> gestor : notificar()
 activate gestor #white
 note right: Implementación del patrón Observer
+note right: Itera los observadores y llama a enviarNotificacion
 deactivate gestor
+
+loop por cada observador
+	gestor -> interfazMail : enviarNotificacion(identificacionSismografo, nombreEstado, fechaYHoraRegistro, motivosYComentarios)
+	activate interfazMail #white
+	note right: Simula envío de email\n(log en consola)
+	deactivate interfazMail
+    
+	gestor -> monitor : enviarNotificacion(identificacionSismografo, nombreEstado, fechaYHoraRegistro, motivosYComentarios)
+	activate monitor #white
+	note right: Simula publicación en monitores CCRS\n(log en consola)
+	deactivate monitor
+end
 
 gestor -> gestor : obtenerTextoNotificacion()
 activate gestor #white
@@ -259,18 +271,6 @@ gestor -> gestor : obtenerDominioNotificacion()
 activate gestor #white
 note right: Obtiene emails de ResponsableEnReparacion\nfiltrando por rol.nombre
 deactivate gestor
-
-loop por cada observador
-    gestor -> interfazMail : enviarNotificacion(texto, fechaYHora, dominio, "email")
-    activate interfazMail #white
-    note right: Simula envío de email\n(log en consola)
-    deactivate interfazMail
-    
-    gestor -> monitor : enviarNotificacion(texto, fechaYHora, dominio, "monitor")
-    activate monitor #white
-    note right: Simula publicación en monitores CCRS\n(log en consola)
-    deactivate monitor
-end
 
 gestor -> pantalla : mostrarDialogoNotificaciones(texto, dominio, fechaYHora)
 activate pantalla #white
