@@ -1,0 +1,261 @@
+//DIAGRAMA DE CLASES 
+
+@startuml
+' Paquete: Interfaces
+class PantallaCierreOI <<boundary>> {
+    - gestorCerrarOI: GestorCierreIO
+    dataGridOrdenes
+
+    labelObservacion
+    textBoxObservaciones
+    btnGuardarObservacion
+
+    labelMotivosFueraServicio
+    checkedListBoxMotivos
+    buttonConfirmarMotivos
+    labelComentario
+    textBoxComentario
+    btnGuardarComentario
+
+    btnConfirmarCierreOI
+
+    seleccionOpcionCerrarOI()
+    habilitarPantalla()
+
+    solicitarSeleccionOI(lista: List<(int, DateTime, string, int)>)
+    ordenSeleccionada(row: int)
+    solicitarObservacion(numeroOrden: int)
+    observacionIngresada(observacion: string)
+
+    solicitarSeleccionTipoMotivo()
+    seleccionTipoMotivo()
+    solicitarComentarioParaMotivoActual()
+    ingresarComentario()
+    solicitarConfimarcion()
+    confirmar()
+
+
+}
+
+' Paquete: Gestor
+class GestorCierreOI <<control>> {
+    - pantallaCierreOI: PantallaCierreOI
+    sesionActual: Sesion
+    empleadoLogueado: Empleado
+
+    ordenesDeInspeccion: List<OrdenDeInspeccion>
+    estacionSismologicaOI: EstacionSismologica
+    nombreES : string
+    sismografos: List<Sismografo>
+    
+    nroOrden
+    fechaFinalizacion
+    identificadorSismografo
+   
+    ordenesRealizadasConSismografoYEstacion: List<Tuple>
+    listaParaPantalla
+
+    
+    ordenSeleccionada: Tuple
+    numeroOrdenSeleccionada
+    observacionIngresada
+
+    listaTipoMotivo
+    descripcionTipoMotivo
+    motivosSeleccionadosConComentarios
+    
+
+    cerrarOI()
+    obtenerEmpleado(): Empleado
+    obtenerOrdenesRealizadasDeEmpleado(empleado: Empleado)
+    ordenarListaOIPorFechaFinalizacion()
+
+    tomarOrdenSeleccionada(row: int)
+    tomarObservacion(observacion: string)
+
+    buscarTipoMotivo()
+    tomarMotivosYComentario()
+    tomarConfirmacion()
+
+    validarDatosMinimos()
+    buscarEstadoOICerrada()
+
+    getFechaHoraActual()
+    actualizarOrden()
+
+    buscarEstadoSismografoFueraServicio()
+    ponerSismografoFueraServicio()
+    
+}
+
+' Paquete: Entidades
+class Sesion <<entity>> {
+    - id: Long
+    - fechaFin: DateTime
+    - fechaInicio: DateTime
+    usuarioLogueado: Usuario
+    getUsuario(): Empleado
+}
+
+class Usuario <<entity>> {
+    - id: Long
+    - nombreUsuario: string
+    - contrasena: string
+    empleado: Empleado
+    getEmpleado(): Empleado
+}
+
+class Empleado <<entity>> {
+    - id: Long
+    nombre
+    apellido
+    mail
+    telefono
+    rol
+    
+}
+
+class Rol <<entity>>{
+- id: Long
+- nombre
+- descripcionRol
++ esResponsable()
+}
+
+class OrdenDeInspeccion <<entity>> {
+      - id: Long
+      empleado: Empleado
+      estacionSismologica: EstacionSismologica
+      estadoOI: EstadoOI
+      fechaHoraCierre: DateTime?
+      - fechaHoraInicio: DateTime
+      - fechaHoraFinalizacion: DateTime
+      numeroOrden: int
+      observacionCierre: string
+      getNumeroOrden(): int
+      getFechaFinalizacion(): DateTime
+    
+      esDeEmpleado(empleado: Empleado): bool
+      verificarOIRealizada(): bool
+    
+      obtenerES(): EstacionSismologica
+      getNombreEs(): string
+      getNombreEstadoOI(): string
+    
+      cerrarOI()
+}
+
+class EstadoOI <<entity>>{
+      - id: Long
+      nombre: string
+      esRealizada(): bool
+      esCerrada(): bool
+  }
+
+class EstacionSismologica <<entity>>
+{
+      - id: Long
+      - codigoEstacion: int
+      - documentoCertificacionAdquirido: bool
+      - latitud: double
+      - longitud: double
+      nombre: string
+      - nroCertificacionAdquisicion: int
+      getNombre(): string
+}
+
+class Sismografo <<entity>> {
+      - id: Long
+      - fechaAdquisicion: DateTime
+      identificadorSismografo: int
+      - nroSerie: int
+      - listaCambioEstadoSismografo: List<CambioEstadoSismografo>
+      estacionSismologica: EstacionSismologica
+      esTuES(es: EstacionSismologica): bool
+      getIdentificador(): int
+
+      ponerSismografoFueraServicio()
+      buscarCambioEstadoActual()
+}
+
+class EstadoSismografo <<entity>> {
+      - id: Long
+      - nombre: string
+      + esFueraServicio(): bool
+}
+
+ class CambioEstadoSismografo <<entity>>{
+      - id: Long
+      - fechaHoraFin: DateTime?
+      - fechaHoraInicio: DateTime
+      - estadoSismografo: EstadoSismografo
+      - responsableInspeccion: Empleado
+      - sismografo: Sismografo
+      - motivosFueraServicio: List<MotivoFueraServicio>
+      
+      esActual()
+      setFechaFin()
+      new()
+      crearMotivosFueraServicio()
+  }
+
+class MotivoTipo <<entity>>{
+   - id: Long
+   descripcion
+   getDescripcion()
+}
+
+class MotivoFueraServicio <<entity>>{
+   - id: Long
+   comentario
+   motivoTipo: MotivoTipo
+   cambioEstadoSismografo: CambioEstadoSismografo
+   new()
+}
+
+' Paquete: DTO (Data Transfer Objects)
+class MotivoYComentario <<record>> {
+   + motivoIndex: int
+   + comentario: String
+   + motivo: MotivoTipo
+   + MotivoYComentario(motivoIndex: int, comentario: String)
+}
+
+class DatosOrdenParaPantalla <<record>> {
+   + numeroOrden: int
+   + fechaFinalizacion: LocalDateTime
+   + nombreEstacionSismologica: String
+   + identificadorSismografo: int
+}
+
+' Relaciones
+PantallaCierreOI ..> GestorCierreOI
+GestorCierreOI ..> PantallaCierreOI
+GestorCierreOI ..> Sesion
+GestorCierreOI ..> OrdenDeInspeccion
+GestorCierreOI ..> Sismografo
+GestorCierreOI ..> MotivoTipo
+GestorCierreOI ..> EstadoOI
+GestorCierreOI ..> EstadoSismografo
+GestorCierreOI ..> Empleado
+PantallaCierreOI ..> DatosOrdenParaPantalla
+PantallaCierreOI ..> MotivoYComentario
+GestorCierreOI ..> DatosOrdenParaPantalla
+GestorCierreOI ..> MotivoYComentario
+Sesion --> "1 " Usuario
+Usuario --> "1   " Empleado
+Empleado --> "1 " Rol
+OrdenDeInspeccion --> "1     " EstacionSismologica
+OrdenDeInspeccion --> "1 " EstadoOI
+OrdenDeInspeccion --> "    1" Empleado
+Sismografo --> "1 " EstacionSismologica
+Sismografo --> "1..*  " CambioEstadoSismografo
+CambioEstadoSismografo --> "1   " EstadoSismografo
+CambioEstadoSismografo --> "1   " Empleado : responsableInspeccion
+CambioEstadoSismografo --> "1   " Sismografo
+
+MotivoFueraServicio --> "1    "  MotivoTipo
+MotivoFueraServicio --> "1    "  CambioEstadoSismografo
+CambioEstadoSismografo --> "0..*  " MotivoFueraServicio
+
+@enduml
