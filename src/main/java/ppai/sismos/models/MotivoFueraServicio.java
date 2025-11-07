@@ -6,7 +6,6 @@ import lombok.*;
 /**
  * Entidad MotivoFueraServicio - Representa un motivo específico
  * por el cual un sismógrafo quedó fuera de servicio.
- * Migrado desde C# PPAISismos.Entidades.MotivoFueraServicio
  */
 @Entity
 @Table(name = "motivos_fuera_servicio")

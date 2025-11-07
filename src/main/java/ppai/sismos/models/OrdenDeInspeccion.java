@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * Entidad OrdenDeInspeccion - Representa una orden de inspección
  * asignada a un empleado para una estación sismológica.
- * Migrado desde C# PPAISismos.Entidades.OrdenDeInspeccion
  */
 @Entity
 @Table(name = "ordenes_inspeccion")
@@ -55,8 +54,6 @@ public class OrdenDeInspeccion {
     @EqualsAndHashCode.Exclude
     private EstacionSismologica estacionSismologica;
     
-    // Métodos de negocio migrados de C#
-    
     /**
      * Verifica si la orden pertenece al empleado especificado.
      */
@@ -101,7 +98,6 @@ public class OrdenDeInspeccion {
     
     /**
      * Cierra la orden de inspección poniendo sismógrafos fuera de servicio.
-     * Migrado desde C# cerrarOI
      */
     public void cerrarOI(LocalDateTime fechaHoraActual,
                         String observacion,

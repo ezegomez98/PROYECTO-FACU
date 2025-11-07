@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 
 /**
  * Entidad Sesion - Representa las sesiones activas de usuarios.
- * Migrado desde C# PPAISismos.Entidades.Sesion
  */
 @Entity
 @Table(name = "sesiones")
@@ -32,7 +31,6 @@ public class Sesion {
     @EqualsAndHashCode.Exclude
     private Usuario usuarioLogueado;
     
-    // Método de negocio migrado de C#
     public Empleado getUsuario() {
         return usuarioLogueado != null ? usuarioLogueado.getEmpleado() : null;
     }

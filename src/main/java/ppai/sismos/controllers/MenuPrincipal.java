@@ -15,7 +15,6 @@ import ppai.sismos.services.GestorCierreOI;
 
 /**
  * MenuPrincipal - Pantalla principal de la aplicación.
- * Equivalente al MenuPrincipal.cs de C# con Windows Forms.
  * Muestra un menú con la opción "Ordenes de inspeccion" → "Cerrar orden de inspeccion"
  */
 @Slf4j
@@ -29,7 +28,6 @@ public class MenuPrincipal {
     
     /**
      * Configura y muestra el menú principal.
-     * Equivalente al Form Load en C#.
      */
     public void mostrar(Stage primaryStage) {
         this.stage = primaryStage;
@@ -108,7 +106,7 @@ public class MenuPrincipal {
         centerContainer.getChildren().addAll(lblTitulo, contenidoCentral);
         root.setCenter(centerContainer);
         
-        // Color de fondo similar al C# (36, 44, 79) = rgb(36, 44, 79)
+        // Color de fondo
         root.setStyle("-fx-background-color: rgb(36, 44, 79);");
         
         Scene scene = new Scene(root, 1067, 554);
@@ -122,14 +120,6 @@ public class MenuPrincipal {
     
     /**
      * Maneja el evento de clic en "Cerrar orden de inspeccion".
-     * Equivalente a cerrarOrdenDeInspeccionToolStripMenuItem1_Click en C#.
-     * 
-     * En C#:
-     * private void cerrarOrdenDeInspeccionToolStripMenuItem1_Click(object sender, EventArgs e)
-     * {
-     *     PantallaCierreOI ventana = new PantallaCierreOI();
-     *     ventana.ShowDialog();
-     * }
      */
     private void cerrarOrdenDeInspeccionClick() {
         log.info("Usuario seleccionó: Cerrar orden de inspeccion");
@@ -145,7 +135,7 @@ public class MenuPrincipal {
         ventanaCierre.setWidth(1000);
         ventanaCierre.setHeight(700);
         
-        // Mostrar como diálogo modal (equivalente a ShowDialog() en C#)
+        // Mostrar como diálogo modal
         ventanaCierre.showAndWait();
         
         log.info("Ventana de cierre de OI cerrada, volviendo al menú principal");

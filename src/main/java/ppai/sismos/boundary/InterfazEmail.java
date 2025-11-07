@@ -28,10 +28,7 @@ public class InterfazEmail implements IObservadorCierreOI {
     private String nombreEstado;
     private LocalDateTime fechaYHoraRegistro;
     private String motivosYComentarios;
-    
-    /**
-     * Constructor por defecto
-     */
+
     @Autowired
     private GestorCierreOI gestor;
     
@@ -53,15 +50,13 @@ public class InterfazEmail implements IObservadorCierreOI {
         enviarEmail();
     }
     
+
+    public static InterfazEmail newInstance() {
+        return new InterfazEmail();
+    }
+        
     /**
      * Método específico para enviar el email a los destinatarios.
-     * Equivalente a enviarMail() en C# que muestra un MessageBox.
-     * 
-     * En C#:
-     * MessageBox.Show($"Correo enviado a {email}.\n" +
-     *                 $"Sismógrafo: {identificadorSismografo}\n" +
-     *                 $"Estado: {nombreEstadoSismografoFueraServicio}\n" +
-     *                 $"Fecha y hora: {fechaHoraActual}\n");
      */
     private void enviarEmail() {
         String mensaje = String.format(
@@ -77,7 +72,7 @@ public class InterfazEmail implements IObservadorCierreOI {
         log.info(mensaje);
         log.info("✅ Email enviado exitosamente");
         
-        // Mostrar ventana emergente (equivalente a MessageBox.Show en C#)
+        // Mostrar ventana emergente
         // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
         // Obtener el dominio (lista de destinatarios). Podemos mostrar una ventana por cada email.
         String dominio;

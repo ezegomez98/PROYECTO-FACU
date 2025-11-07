@@ -1,14 +1,9 @@
--- V1__init.sql: inicializa esquema mínimo para PPAI Sismos
--- Compatible con H2 y MySQL
-
--- Roles
 CREATE TABLE IF NOT EXISTS roles (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
   descripcion VARCHAR(255)
 );
 
--- Empleados
 CREATE TABLE IF NOT EXISTS empleados (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100),
@@ -19,7 +14,6 @@ CREATE TABLE IF NOT EXISTS empleados (
   FOREIGN KEY (rol_id) REFERENCES roles(id)
 );
 
--- Usuarios
 CREATE TABLE IF NOT EXISTS usuarios (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   nombre_usuario VARCHAR(100),
@@ -28,7 +22,6 @@ CREATE TABLE IF NOT EXISTS usuarios (
   FOREIGN KEY (empleado_id) REFERENCES empleados(id)
 );
 
--- Sesiones
 CREATE TABLE IF NOT EXISTS sesiones (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   usuario_id BIGINT,
@@ -37,7 +30,6 @@ CREATE TABLE IF NOT EXISTS sesiones (
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 
--- Estaciones sismologicas
 CREATE TABLE IF NOT EXISTS estaciones_sismologicas (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   codigo_estacion VARCHAR(50),
@@ -48,19 +40,16 @@ CREATE TABLE IF NOT EXISTS estaciones_sismologicas (
   nro_certificacion_adquisicion VARCHAR(100)
 );
 
--- Estados OI
 CREATE TABLE IF NOT EXISTS estados_oi (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL
 );
 
--- Estados Sismografo
 CREATE TABLE IF NOT EXISTS estados_sismografo (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL
 );
 
--- Ordenes de inspeccion
 CREATE TABLE IF NOT EXISTS ordenes_inspeccion (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   numero_orden INT UNIQUE,
@@ -76,7 +65,6 @@ CREATE TABLE IF NOT EXISTS ordenes_inspeccion (
   FOREIGN KEY (estacion_sismologica_id) REFERENCES estaciones_sismologicas(id)
 );
 
--- Sismografos
 CREATE TABLE IF NOT EXISTS sismografos (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   estacion_sismologica_id BIGINT,
@@ -86,13 +74,11 @@ CREATE TABLE IF NOT EXISTS sismografos (
   FOREIGN KEY (estacion_sismologica_id) REFERENCES estaciones_sismologicas(id)
 );
 
--- Motivos Tipo
 CREATE TABLE IF NOT EXISTS motivos_tipo (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   descripcion VARCHAR(255) NOT NULL
 );
 
--- Cambio Estado Sismografo
 CREATE TABLE IF NOT EXISTS cambio_estado_sismografo (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   sismografo_id BIGINT,
@@ -105,7 +91,6 @@ CREATE TABLE IF NOT EXISTS cambio_estado_sismografo (
   FOREIGN KEY (empleado_id) REFERENCES empleados(id)
 );
 
--- Tabla básica de notificaciones
 CREATE TABLE IF NOT EXISTS notificaciones (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   orden_id BIGINT,
@@ -118,11 +103,6 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   FOREIGN KEY (orden_id) REFERENCES ordenes_inspeccion(id)
 );
 
--- ========================================================
--- DATOS MAESTROS - Deben existir en producción
--- ========================================================
-
--- Roles del sistema
 INSERT INTO roles (nombre, descripcion) VALUES 
   ('ResponsableDeInspecciones', 'Responsable de realizar inspecciones'),
   ('AnalistaSupervisor', 'Supervisor de análisis sísmicos'),
@@ -130,14 +110,12 @@ INSERT INTO roles (nombre, descripcion) VALUES
   ('AnalistaEnSismos', 'Analista especializado en sismos'),
   ('EncargadoDeInstalaciones', 'Encargado de instalaciones de equipos');
 
--- Estados de Orden de Inspección
 INSERT INTO estados_oi (nombre) VALUES 
   ('Realizada'),
   ('Cerrada'),
   ('PendienteDeRealizacion'),
   ('ParcialmenteRealizada');
 
--- Estados de Sismógrafo
 INSERT INTO estados_sismografo (nombre) VALUES 
   ('EnEsperaDeCertificacion'),
   ('EnInstalacion'),
@@ -150,7 +128,6 @@ INSERT INTO estados_sismografo (nombre) VALUES
   ('InhabilitadoPorInspeccion'),
   ('Reclamado');
 
--- Tipos de Motivo
 INSERT INTO motivos_tipo (descripcion) VALUES 
   ('Averia por vibracion'),
   ('Desgaste de componente'),

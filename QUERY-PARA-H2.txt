@@ -1,0 +1,61 @@
+-- ==================================================
+-- SNAPSHOT INICIAL - ESTADO ANTES DE CERRAR ORDEN
+-- ==================================================
+
+-- 1️⃣ Ver órdenes REALIZADAS (candidatas a cerrar)
+SELECT 
+    oi.id,
+    oi.numero_orden,
+    oi.fecha_hora_inicio,
+    oi.fecha_hora_finalizacion,
+    oi.fecha_hora_cierre,
+    oi.observacion_cierre,
+    eo.nombre AS estado,
+    e.nombre || ' ' || e.apellido AS empleado,
+    es.nombre AS estacion
+FROM ordenes_inspeccion oi
+LEFT JOIN estados_oi eo ON oi.estado_oi_id = eo.id
+LEFT JOIN empleados e ON oi.empleado_id = e.id
+LEFT JOIN estaciones_sismologicas es ON oi.estacion_sismologica_id = es.id
+WHERE eo.nombre = 'Realizada'
+ORDER BY oi.numero_orden;
+
+-- 2️⃣ Contar cambios de estado actuales
+SELECT COUNT(*) AS total_cambios_estado_actual
+FROM cambios_estado_sismografo;
+
+-- 3️⃣ Ver último cambio de cada sismógrafo (CORREGIDO)
+SELECT 
+    s.identificador_sismografo AS sismografo,
+    es.nombre AS estado_actual,
+    ces.fecha_hora_inicio AS fecha_ultimo_cambio,
+    emp.nombre || ' ' || emp.apellido AS responsable
+FROM sismografos s
+LEFT JOIN cambios_estado_sismografo ces ON s.id = ces.sismografo_id
+LEFT JOIN estados_sismografo es ON ces.estado_sismografo_id = es.id
+LEFT JOIN empleados emp ON ces.responsable_inspeccion_id = emp.id
+WHERE ces.id IN (
+    SELECT MAX(id) 
+    FROM cambios_estado_sismografo 
+    GROUP BY sismografo_id
+)
+ORDER BY s.identificador_sismografo;
+
+-- 4️⃣ Contar notificaciones actuales
+SELECT COUNT(*) AS total_notificaciones_actual
+FROM notificaciones;
+
+-- 5️⃣ Ver últimas notificaciones (si existen)
+SELECT 
+    n.id,
+    n.orden_id,
+    oi.numero_orden,
+    n.sistema_destino,
+    n.destinatario,
+    n.estado,
+    n.fecha_envio
+FROM notificaciones n
+LEFT JOIN ordenes_inspeccion oi ON n.orden_id = oi.id
+ORDER BY n.id DESC
+LIMIT 10;
+

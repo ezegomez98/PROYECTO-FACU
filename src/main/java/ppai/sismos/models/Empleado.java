@@ -5,7 +5,6 @@ import lombok.*;
 
 /**
  * Entidad Empleado - Representa a los empleados del sistema.
- * Migrado desde C# PPAISismos.Entidades.Empleado
  */
 @Entity
 @Table(name = "empleados")

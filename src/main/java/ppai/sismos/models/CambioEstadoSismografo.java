@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * Entidad CambioEstadoSismografo - Representa un cambio de estado
  * en el historial de un sismógrafo.
- * Migrado desde C# PPAISismos.Entidades.CambioEstadoSismografo
  */
 @Entity
 @Table(name = "cambios_estado_sismografo")
@@ -51,7 +50,6 @@ public class CambioEstadoSismografo {
     @Builder.Default
     private List<MotivoFueraServicio> motivosFueraServicio = new ArrayList<>();
     
-    // Métodos de negocio migrados de C#
     public boolean esActual() {
         return fechaHoraFin == null;
     }
@@ -62,7 +60,6 @@ public class CambioEstadoSismografo {
     
     /**
      * Crea motivos fuera de servicio a partir de lista de tipos y comentarios.
-     * Migrado desde C# crearMotivosFueraServicio
      */
     public void crearMotivosFueraServicio(List<MotivoTipo> tiposMotivos, List<String> comentarios) {
         if (tiposMotivos == null || comentarios == null || tiposMotivos.size() != comentarios.size()) {

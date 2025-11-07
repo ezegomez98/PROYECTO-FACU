@@ -5,7 +5,6 @@ import lombok.*;
 
 /**
  * Entidad Usuario - Representa las credenciales de acceso de empleados.
- * Migrado desde C# PPAISismos.Entidades.Usuario
  */
 @Entity
 @Table(name = "usuarios")
@@ -31,7 +30,6 @@ public class Usuario {
     @EqualsAndHashCode.Exclude
     private Empleado empleado;
     
-    // Método de negocio migrado de C#
     public Empleado getEmpleado() {
         return empleado;
     }

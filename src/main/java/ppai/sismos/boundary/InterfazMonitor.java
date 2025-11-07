@@ -37,9 +37,6 @@ public class InterfazMonitor implements IObservadorCierreOI {
         this.numeroMonitor = ++contadorMonitores;
     }
     
-    /**
-     * Factory method para crear una nueva instancia con número de monitor
-     */
     public static InterfazMonitor newInstance() {
         return new InterfazMonitor();
     }
@@ -71,13 +68,6 @@ public class InterfazMonitor implements IObservadorCierreOI {
     
     /**
      * Método específico para publicar en los monitores del CCRS.
-     * Equivalente a publicar() en C# que muestra un MessageBox.
-     * 
-     * En C#:
-     * MessageBox.Show($"MONITOR {nroMonitor}\n" +
-     *                 $"Sismógrafo: {identificadorSismografo}\n" +
-     *                 $"Estado: {nombreEstadoSismografoFueraServicio}\n" +
-     *                 $"Fecha y hora: {fechaHoraActual}\n");
      */
     private void publicar() {
         String mensaje = String.format(
@@ -93,7 +83,7 @@ public class InterfazMonitor implements IObservadorCierreOI {
         log.info(mensaje);
         log.info("✅ Notificación publicada en monitor {} exitosamente", numeroMonitor);
         
-        // Mostrar ventana emergente (equivalente a MessageBox.Show en C#)
+        // Mostrar ventana emergente
         // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
         if (javafx.application.Platform.isFxApplicationThread()) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);

@@ -22,7 +22,6 @@ import ppai.sismos.events.NotificacionEvento;
  * Servicio GestorCierreOI - Gestiona el caso de uso "Cerrar Orden de Inspección".
  * Implementa el patrón Observer como Sujeto que notifica a observadores
  * cuando se cierra una Orden de Inspección.
- * Migrado desde C# PPAISismos.Gestor.GestorCierreOI
  */
 @Service
 @Slf4j

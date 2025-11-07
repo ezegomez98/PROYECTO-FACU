@@ -6,7 +6,6 @@ import lombok.*;
 /**
  * Entidad EstadoSismografo - Representa los estados de los sismógrafos.
  * Valores posibles: "Operativo", "FueraDeServicio"
- * Migrado desde C# PPAISismos.Entidades.EstadoSismografo
  */
 @Entity
 @Table(name = "estados_sismografo")
@@ -23,7 +22,6 @@ public class EstadoSismografo {
     @Column(nullable = false, unique = true)
     private String nombre;
     
-    // Método de negocio migrado de C#
     public boolean esFueraServicio() {
         return "FueraDeServicio".equals(nombre);
     }

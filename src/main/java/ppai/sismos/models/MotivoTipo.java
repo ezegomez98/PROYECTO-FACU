@@ -6,7 +6,6 @@ import lombok.*;
 /**
  * Entidad MotivoTipo - Representa el catálogo de tipos de motivos
  * por los cuales un sismógrafo queda fuera de servicio.
- * Migrado desde C# PPAISismos.Entidades.MotivoTipo
  */
 @Entity
 @Table(name = "motivos_tipo")
@@ -23,7 +22,6 @@ public class MotivoTipo {
     @Column(nullable = false)
     private String descripcion;
     
-    // Método de negocio migrado de C#
     public String getDescripcion() {
         return descripcion;
     }

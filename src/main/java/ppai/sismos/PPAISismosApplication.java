@@ -10,10 +10,7 @@ import ppai.sismos.boundary.InterfazEmail;
 import ppai.sismos.boundary.InterfazMonitor;
 import ppai.sismos.services.GestorCierreOI;
 
-/**
- * Clase principal de la aplicación Spring Boot + JavaFX.
- * Migrado desde C# PPAISismos con interfaz gráfica.
- */
+
 @Slf4j
 public class PPAISismosApplication extends Application {
 
@@ -58,9 +55,8 @@ public class PPAISismosApplication extends Application {
     }
     
     /**
-     * Suscribe los observadores (InterfazEmail y 5 InterfazMonitor) al GestorCierreOI
+     * Suscribe los observadores (3 InterfazEmail y 5 InterfazMonitor) al GestorCierreOI
      * para que reciban notificaciones cuando se cierre una Orden de Inspección.
-     * Equivalente a Data.loadListaMonitores() y Data.loadInterfazMail() en C#.
      */
     private void suscribirObservadores() {
         log.info("📋 Suscribiendo observadores al GestorCierreOI...");
@@ -68,9 +64,14 @@ public class PPAISismosApplication extends Application {
         GestorCierreOI gestor = springContext.getBean(GestorCierreOI.class);
         InterfazEmail interfazEmail = springContext.getBean(InterfazEmail.class);
         
-        // Suscribir InterfazEmail (1 observador)
+        // Suscribir InterfazEmail (3 observador)
         gestor.suscribir(interfazEmail);
-        log.info("   ✓ InterfazEmail suscrito");
+        for (int i = 1; i <= 3; i++) {
+            InterfazEmail email = InterfazEmail.newInstance();
+            gestor.suscribir(email);
+            log.info("   ✓ Email {} suscrito", i);
+        }
+        
         
         // Suscribir 5 monitores (como en C# Data.cs: listaMonitores = new List<Monitor>())
         // En C#: foreach (Monitor monitor in listaMonitores) { monitor.publicar(i, ...) }
@@ -81,9 +82,9 @@ public class PPAISismosApplication extends Application {
         }
         
         log.info("✅ Observadores suscritos correctamente:");
-        log.info("   - 1 InterfazEmail (notificaciones por correo)");
+        log.info("   - 3 InterfazEmail (notificaciones por correo)");
         log.info("   - 5 InterfazMonitor (publicación en monitores CCRS)");
-        log.info("   Total: 6 observadores");
+        log.info("   Total: 8 observadores");
     }
 
     public static void main(String[] args) {

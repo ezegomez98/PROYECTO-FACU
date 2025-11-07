@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * Inicializador de datos para poblar la base de datos con datos de prueba.
- * Se ejecuta automáticamente al iniciar la aplicación.
  */
 @Component
 @Slf4j
@@ -42,10 +41,7 @@ public class DataInitializer {
             return;
         }
         
-        log.info("Inicializando datos de PRUEBA del proyecto original C#...");
-        log.info("(Los datos maestros ya fueron cargados por Flyway V1__init.sql)");
-        
-        // 1. Buscar roles ya creados por Flyway
+        // 1. Buscar roles ya creados 
         Rol rolResponsableInspecciones = rolRepository.findByNombre("ResponsableDeInspecciones")
                 .orElseThrow(() -> new IllegalStateException("Rol ResponsableDeInspecciones no encontrado"));
         
@@ -63,7 +59,7 @@ public class DataInitializer {
         
         log.info("✓ Roles cargados desde BD");
         
-        // 2. Crear empleados (del Data.cs original)
+        // 2. Crear empleados
         Empleado empleado1 = Empleado.builder()
                 .nombre("Germán")
                 .apellido("Vélez")
@@ -125,7 +121,7 @@ public class DataInitializer {
                                            empleado5, empleado6, empleado7));
         log.info("✓ Empleados creados");
         
-        // 3. Crear usuarios (del Data.cs original)
+        // 3. Crear usuarios 
         Usuario usuario1 = Usuario.builder()
                 .nombreUsuario("germanvelez")
                 .contrasena("0001")
@@ -163,7 +159,7 @@ public class DataInitializer {
         sesionRepository.save(sesionActiva);
         log.info("✓ Sesión activa creada (Germán Vélez)");
         
-        // 5. Buscar estados OI ya creados por Flyway
+        // 5. Buscar estados OI ya creados
         EstadoOI estadoRealizada = estadoOIRepository.findByNombre("Realizada")
                 .orElseThrow(() -> new IllegalStateException("Estado OI Realizada no encontrado"));
         
@@ -178,7 +174,7 @@ public class DataInitializer {
         
         log.info("✓ Estados OI cargados desde BD");
         
-        // 6. Buscar estados sismógrafo ya creados por Flyway
+        // 6. Buscar estados sismógrafo ya creados
         EstadoSismografo estadoEsperaCert = estadoSismografoRepository.findByNombre("EnEsperaDeCertificacion")
                 .orElseThrow(() -> new IllegalStateException("Estado Sismografo EnEsperaDeCertificacion no encontrado"));
         
@@ -218,7 +214,7 @@ public class DataInitializer {
         }
         log.info("✓ Tipos de motivo verificados: {} encontrados", motivosCount);
         
-        // 8. Crear estaciones sismológicas (del Data.cs original)
+        // 8. Crear estaciones sismológicas
         EstacionSismologica estacion1 = EstacionSismologica.builder()
                 .codigoEstacion(1)
                 .nombre("Estacion1")
@@ -249,7 +245,7 @@ public class DataInitializer {
         estacionRepository.saveAll(List.of(estacion1, estacion2, estacion3));
         log.info("✓ Estaciones sismológicas creadas");
         
-        // 9. Crear sismógrafos (del Data.cs original)
+        // 9. Crear sismógrafos
         Sismografo sismografo1 = Sismografo.builder()
                 .identificadorSismografo("1")
                 .nroSerie("1001")
@@ -274,7 +270,7 @@ public class DataInitializer {
         sismografoRepository.saveAll(List.of(sismografo1, sismografo2, sismografo3));
         log.info("✓ Sismógrafos creados");
         
-        // 10. Crear cambios de estado para los sismógrafos (del Data.cs original)
+        // 10. Crear cambios de estado para los sismógrafos
         // Sismógrafo 1: EnInstalacion -> EnLinea -> InhabilitadoPorInspeccion
         CambioEstadoSismografo cambio1_instalacion = CambioEstadoSismografo.builder()
                 .fechaHoraInicio(LocalDateTime.of(2025, 3, 5, 0, 0))
@@ -357,7 +353,7 @@ public class DataInitializer {
         ));
         log.info("✓ Cambios de estado creados");
         
-        // 11. Crear órdenes de inspección (del Data.cs original)
+        // 11. Crear órdenes de inspección 
         // Órdenes REALIZADAS (listas para cerrar)
         OrdenDeInspeccion orden1 = OrdenDeInspeccion.builder()
                 .numeroOrden(1)

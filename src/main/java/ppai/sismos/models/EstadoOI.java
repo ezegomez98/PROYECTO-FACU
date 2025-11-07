@@ -6,7 +6,6 @@ import lombok.*;
 /**
  * Entidad EstadoOI - Representa los estados de las órdenes de inspección.
  * Valores posibles: "Realizada", "Cerrada"
- * Migrado desde C# PPAISismos.Entidades.EstadoOI
  */
 @Entity
 @Table(name = "estados_oi")
@@ -23,7 +22,6 @@ public class EstadoOI {
     @Column(nullable = false, unique = true)
     private String nombre;
     
-    // Métodos de negocio migrados de C#
     public boolean esRealizada() {
         return "Realizada".equals(nombre);
     }

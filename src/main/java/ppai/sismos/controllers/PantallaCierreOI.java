@@ -22,7 +22,6 @@ import java.util.List;
 
 /**
  * Controlador de la interfaz JavaFX para el caso de uso "Cerrar Orden de Inspección".
- * Migrado desde C# PPAISismos.Interfaces.PantallaCierreOI
  */
 @Component
 @RequiredArgsConstructor
@@ -344,7 +343,6 @@ public class PantallaCierreOI {
 
     private void confirmarCierre() {
         try {
-            // --- Diagnostics: log current UI state to help debug validation issues ---
             String observacionRaw = (txtObservacion == null) ? "<null>" : txtObservacion.getText();
             String observacion = observacionRaw == null ? "" : observacionRaw.trim();
 
@@ -358,8 +356,6 @@ public class PantallaCierreOI {
                     ordenSeleccionada == null ? "<null>" : ordenSeleccionada.getNumeroOrden(),
                     observacion == null ? 0 : observacion.length(),
                     motivosCount, motivosSeleccionados);
-
-        // (debug popup removed) runtime info is still logged for diagnosis
 
             // Verificar que se haya seleccionado una orden antes de intentar confirmar
             if (ordenSeleccionada == null) {
@@ -489,7 +485,7 @@ public class PantallaCierreOI {
         
         // Calcular altura necesaria basada en el número de líneas
         int numLineas = textoNotificacion.split("\n").length;
-        int alturaCalculada = Math.max(150, numLineas * 20 + 20); // Mínimo 150px, 20px por línea + margen
+        int alturaCalculada = Math.max(150, numLineas * 20 + 20);
         
         TextArea txtInfo = new TextArea(textoNotificacion);
         txtInfo.setEditable(false);

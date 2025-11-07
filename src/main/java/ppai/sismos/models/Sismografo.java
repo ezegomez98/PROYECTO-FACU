@@ -9,7 +9,6 @@ import java.util.List;
 
 /**
  * Entidad Sismografo - Representa un equipo sismógrafo instalado en una estación.
- * Migrado desde C# PPAISismos.Entidades.Sismografo
  */
 @Entity
 @Table(name = "sismografos")
@@ -42,8 +41,6 @@ public class Sismografo {
     @Builder.Default
     private List<CambioEstadoSismografo> listaCambioEstadoSismografo = new ArrayList<>();
     
-    // Métodos de negocio migrados de C#
-    
     /**
      * Verifica si el sismógrafo pertenece a la estación especificada.
      */
@@ -61,7 +58,6 @@ public class Sismografo {
     
     /**
      * Pone el sismógrafo fuera de servicio creando un nuevo cambio de estado.
-     * Migrado desde C# ponerSismografoFueraServicio
      */
     public void ponerSismografoFueraServicio(LocalDateTime fechaHoraActual, 
                                              Empleado responsableInspeccion,

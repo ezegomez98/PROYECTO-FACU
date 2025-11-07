@@ -5,7 +5,6 @@ import lombok.*;
 
 /**
  * Entidad Rol - Representa los roles de empleados en el sistema.
- * Migrado desde C# PPAISismos.Entidades.Rol
  */
 @Entity
 @Table(name = "roles")

@@ -6,7 +6,6 @@ import lombok.*;
 /**
  * Entidad EstacionSismologica - Representa las estaciones sismológicas
  * donde se instalan los sismógrafos.
- * Migrado desde C# PPAISismos.Entidades.EstacionSismologica
  */
 @Entity
 @Table(name = "estaciones_sismologicas")
@@ -36,7 +35,7 @@ public class EstacionSismologica {
     @Column(name = "documento_certificacion_adquirido")
     private String documentoCertificacionAdquirido;
     
-    // Método de negocio migrado de C#
+
     public String getNombre() {
         return nombre;
     }

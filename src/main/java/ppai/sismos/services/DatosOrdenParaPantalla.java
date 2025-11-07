@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 
 /**
  * Clase auxiliar para representar datos de orden para mostrar en pantalla.
- * Migrado desde C# tuple (int NumeroOrden, DateTime FechaFinalizacion, string NombreEstacion, int IdentificadorSismografo)
- * + referencias a objetos de dominio.
  */
 @Data
 @NoArgsConstructor
