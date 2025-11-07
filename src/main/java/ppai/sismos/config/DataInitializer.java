@@ -36,44 +36,32 @@ public class DataInitializer {
     @PostConstruct
     @Transactional
     public void init() {
-        // Solo cargar datos si la BD está vacía
-        if (rolRepository.count() > 0) {
-            log.info("Base de datos ya contiene datos. Omitiendo inicialización.");
+        // Solo cargar datos de prueba si la BD está vacía
+        if (empleadoRepository.count() > 0) {
+            log.info("Datos de prueba ya cargados. Omitiendo inicialización.");
             return;
         }
         
-        log.info("Inicializando base de datos con datos del proyecto original C#...");
+        log.info("Inicializando datos de PRUEBA del proyecto original C#...");
+        log.info("(Los datos maestros ya fueron cargados por Flyway V1__init.sql)");
         
-        // 1. Crear roles (del Data.cs original)
-        Rol rolResponsableInspecciones = Rol.builder()
-                .nombre("ResponsableDeInspecciones")
-                .descripcionRol("Descripcion1")
-                .build();
+        // 1. Buscar roles ya creados por Flyway
+        Rol rolResponsableInspecciones = rolRepository.findByNombre("ResponsableDeInspecciones")
+                .orElseThrow(() -> new IllegalStateException("Rol ResponsableDeInspecciones no encontrado"));
         
-        Rol rolAnalistaSismos = Rol.builder()
-                .nombre("AnalistaEnSismos")
-                .descripcionRol("Descripcion2")
-                .build();
+        Rol rolAnalistaSismos = rolRepository.findByNombre("AnalistaEnSismos")
+                .orElseThrow(() -> new IllegalStateException("Rol AnalistaEnSismos no encontrado"));
         
-        Rol rolAnalistaSupervisor = Rol.builder()
-                .nombre("AnalistaSupervisor")
-                .descripcionRol("Descripcion3")
-                .build();
+        Rol rolAnalistaSupervisor = rolRepository.findByNombre("AnalistaSupervisor")
+                .orElseThrow(() -> new IllegalStateException("Rol AnalistaSupervisor no encontrado"));
         
-        Rol rolEncargadoInstalaciones = Rol.builder()
-                .nombre("EncargadoDeInstalaciones")
-                .descripcionRol("Descripcion4")
-                .build();
+        Rol rolEncargadoInstalaciones = rolRepository.findByNombre("EncargadoDeInstalaciones")
+                .orElseThrow(() -> new IllegalStateException("Rol EncargadoDeInstalaciones no encontrado"));
         
-        Rol rolResponsableReparacion = Rol.builder()
-                .nombre("ResponsableEnReparacion")
-                .descripcionRol("Responsable de reparaciones de sismógrafos")
-                .build();
+        Rol rolResponsableReparacion = rolRepository.findByNombre("ResponsableEnReparacion")
+                .orElseThrow(() -> new IllegalStateException("Rol ResponsableEnReparacion no encontrado"));
         
-        rolRepository.saveAll(List.of(rolResponsableInspecciones, rolAnalistaSismos, 
-                                       rolAnalistaSupervisor, rolEncargadoInstalaciones,
-                                       rolResponsableReparacion));
-        log.info("✓ Roles creados");
+        log.info("✓ Roles cargados desde BD");
         
         // 2. Crear empleados (del Data.cs original)
         Empleado empleado1 = Empleado.builder()
@@ -175,95 +163,60 @@ public class DataInitializer {
         sesionRepository.save(sesionActiva);
         log.info("✓ Sesión activa creada (Germán Vélez)");
         
-        // 5. Crear estados OI (del Data.cs original)
-        EstadoOI estadoRealizada = EstadoOI.builder()
-                .nombre("Realizada")
-                .build();
+        // 5. Buscar estados OI ya creados por Flyway
+        EstadoOI estadoRealizada = estadoOIRepository.findByNombre("Realizada")
+                .orElseThrow(() -> new IllegalStateException("Estado OI Realizada no encontrado"));
         
-        EstadoOI estadoCerrada = EstadoOI.builder()
-                .nombre("Cerrada")
-                .build();
+        EstadoOI estadoCerrada = estadoOIRepository.findByNombre("Cerrada")
+                .orElseThrow(() -> new IllegalStateException("Estado OI Cerrada no encontrado"));
         
-        EstadoOI estadoPendiente = EstadoOI.builder()
-                .nombre("PendienteDeRealizacion")
-                .build();
+        EstadoOI estadoPendiente = estadoOIRepository.findByNombre("PendienteDeRealizacion")
+                .orElseThrow(() -> new IllegalStateException("Estado OI PendienteDeRealizacion no encontrado"));
         
-        EstadoOI estadoParcial = EstadoOI.builder()
-                .nombre("ParcialmenteRealizada")
-                .build();
+        EstadoOI estadoParcial = estadoOIRepository.findByNombre("ParcialmenteRealizada")
+                .orElseThrow(() -> new IllegalStateException("Estado OI ParcialmenteRealizada no encontrado"));
         
-        estadoOIRepository.saveAll(List.of(estadoRealizada, estadoCerrada, estadoPendiente, estadoParcial));
-        log.info("✓ Estados OI creados");
+        log.info("✓ Estados OI cargados desde BD");
         
-        // 6. Crear estados sismógrafo (del Data.cs original)
-        EstadoSismografo estadoEsperaCert = EstadoSismografo.builder()
-                .nombre("EnEsperaDeCertificacion")
-                .build();
+        // 6. Buscar estados sismógrafo ya creados por Flyway
+        EstadoSismografo estadoEsperaCert = estadoSismografoRepository.findByNombre("EnEsperaDeCertificacion")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo EnEsperaDeCertificacion no encontrado"));
         
-        EstadoSismografo estadoInstalacion = EstadoSismografo.builder()
-                .nombre("EnInstalacion")
-                .build();
+        EstadoSismografo estadoInstalacion = estadoSismografoRepository.findByNombre("EnInstalacion")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo EnInstalacion no encontrado"));
         
-        EstadoSismografo estadoEnLinea = EstadoSismografo.builder()
-                .nombre("EnLinea")
-                .build();
+        EstadoSismografo estadoEnLinea = estadoSismografoRepository.findByNombre("EnLinea")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo EnLinea no encontrado"));
         
-        EstadoSismografo estadoDeBaja = EstadoSismografo.builder()
-                .nombre("DeBaja")
-                .build();
+        EstadoSismografo estadoDeBaja = estadoSismografoRepository.findByNombre("DeBaja")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo DeBaja no encontrado"));
         
-        EstadoSismografo estadoDisponible = EstadoSismografo.builder()
-                .nombre("Disponible")
-                .build();
+        EstadoSismografo estadoDisponible = estadoSismografoRepository.findByNombre("Disponible")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo Disponible no encontrado"));
         
-        EstadoSismografo estadoFueraServicio = EstadoSismografo.builder()
-                .nombre("FueraDeServicio")
-                .build();
+        EstadoSismografo estadoFueraServicio = estadoSismografoRepository.findByNombre("FueraDeServicio")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo FueraDeServicio no encontrado"));
         
-        EstadoSismografo estadoHabilitado = EstadoSismografo.builder()
-                .nombre("HabilitadoASerIncluido")
-                .build();
+        EstadoSismografo estadoHabilitado = estadoSismografoRepository.findByNombre("HabilitadoASerIncluido")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo HabilitadoASerIncluido no encontrado"));
         
-        EstadoSismografo estadoIncluido = EstadoSismografo.builder()
-                .nombre("IncluidoEnPlanDeConstruccion")
-                .build();
+        EstadoSismografo estadoIncluido = estadoSismografoRepository.findByNombre("IncluidoEnPlanDeConstruccion")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo IncluidoEnPlanDeConstruccion no encontrado"));
         
-        EstadoSismografo estadoInhabilitado = EstadoSismografo.builder()
-                .nombre("InhabilitadoPorInspeccion")
-                .build();
+        EstadoSismografo estadoInhabilitado = estadoSismografoRepository.findByNombre("InhabilitadoPorInspeccion")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo InhabilitadoPorInspeccion no encontrado"));
         
-        EstadoSismografo estadoReclamado = EstadoSismografo.builder()
-                .nombre("Reclamado")
-                .build();
+        EstadoSismografo estadoReclamado = estadoSismografoRepository.findByNombre("Reclamado")
+                .orElseThrow(() -> new IllegalStateException("Estado Sismografo Reclamado no encontrado"));
         
-        estadoSismografoRepository.saveAll(List.of(estadoEsperaCert, estadoInstalacion, estadoEnLinea,
-                estadoDeBaja, estadoDisponible, estadoFueraServicio, estadoHabilitado, estadoIncluido,
-                estadoInhabilitado, estadoReclamado));
-        log.info("✓ Estados sismógrafo creados");
+        log.info("✓ Estados sismógrafo cargados desde BD");
         
-        // 7. Crear tipos de motivo (del Data.cs original)
-        MotivoTipo motivo1 = MotivoTipo.builder()
-                .descripcion("Averia por vibracion")
-                .build();
-        
-        MotivoTipo motivo2 = MotivoTipo.builder()
-                .descripcion("Desgaste de componente")
-                .build();
-        
-        MotivoTipo motivo3 = MotivoTipo.builder()
-                .descripcion("Fallo en el sistema de registro")
-                .build();
-        
-        MotivoTipo motivo4 = MotivoTipo.builder()
-                .descripcion("Vandalismo")
-                .build();
-        
-        MotivoTipo motivo5 = MotivoTipo.builder()
-                .descripcion("Fallo en la fuente de alimentacion")
-                .build();
-        
-        motivoTipoRepository.saveAll(List.of(motivo1, motivo2, motivo3, motivo4, motivo5));
-        log.info("✓ Tipos de motivo creados");
+        // 7. Verificar que los tipos de motivo existen
+        long motivosCount = motivoTipoRepository.count();
+        if (motivosCount < 5) {
+            throw new IllegalStateException("No se encontraron todos los tipos de motivo necesarios");
+        }
+        log.info("✓ Tipos de motivo verificados: {} encontrados", motivosCount);
         
         // 8. Crear estaciones sismológicas (del Data.cs original)
         EstacionSismologica estacion1 = EstacionSismologica.builder()

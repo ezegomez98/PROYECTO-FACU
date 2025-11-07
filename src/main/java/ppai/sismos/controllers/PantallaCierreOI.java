@@ -511,10 +511,12 @@ public class PantallaCierreOI {
         Label lblNotifTitulo = new Label("📧 Notificaciones Enviadas");
         lblNotifTitulo.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
         
-        int cantObservadores = gestor.obtenerCantidadObservadores();
-        String dominioNotif = gestor.obtenerDominioNotificacion();
-        
-        Label lblCantidad = new Label(String.format("Se notificó a %d sistema(s):", cantObservadores));
+    String dominioNotif = gestor.obtenerDominioNotificacion();
+    Long ordenId = ordenSeleccionada == null || ordenSeleccionada.getOrden() == null ? null : ordenSeleccionada.getOrden().getId();
+    int cantSistemas = gestor.contarSistemasNotificados(ordenId);
+    int cantDestinatarios = gestor.contarDestinatariosNotificados(ordenId);
+
+    Label lblCantidad = new Label(String.format("Se notificó a %d sistema(s) (%d destinatario(s)):", cantSistemas, cantDestinatarios));
         lblCantidad.setStyle("-fx-font-size: 12px; -fx-text-fill: #555;");
         
         VBox listaSistemas = new VBox(10);

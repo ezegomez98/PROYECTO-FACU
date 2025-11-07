@@ -1,7 +1,10 @@
 ppai\sismos\controllers\MenuPrincipal.class
+ppai\sismos\dto\CerrarOrdenRequest.class
 ppai\sismos\models\EstadoOI$EstadoOIBuilder.class
+ppai\sismos\models\Notificacion$NotificacionBuilder.class
 ppai\sismos\models\Sismografo$SismografoBuilder.class
 ppai\sismos\repository\EstadoOIRepository.class
+ppai\sismos\dto\MotivoIdComentario.class
 ppai\sismos\repository\UsuarioRepository.class
 ppai\sismos\services\DatosOrdenParaPantalla.class
 ppai\sismos\models\EstadoSismografo.class
@@ -10,6 +13,7 @@ ppai\sismos\repository\SismografoRepository.class
 ppai\sismos\services\GestorCierreOI.class
 ppai\sismos\boundary\InterfazEmail.class
 ppai\sismos\models\EstadoSismografo$EstadoSismografoBuilder.class
+ppai\sismos\controllers\OrdenInspeccionController.class
 ppai\sismos\boundary\InterfazMonitor.class
 ppai\sismos\SpringConfig.class
 ppai\sismos\models\CambioEstadoSismografo.class
@@ -20,13 +24,17 @@ ppai\sismos\models\Sesion$SesionBuilder.class
 ppai\sismos\repository\MotivoFueraServicioRepository.class
 ppai\sismos\models\MotivoFueraServicio.class
 ppai\sismos\PPAISismosApplication.class
+ppai\sismos\models\Notificacion.class
 ppai\sismos\config\DataInitializer.class
 ppai\sismos\models\Sesion.class
+ppai\sismos\repository\NotificacionRepository.class
+ppai\sismos\services\NotificacionListener.class
 ppai\sismos\models\Usuario$UsuarioBuilder.class
 ppai\sismos\models\EstacionSismologica$EstacionSismologicaBuilder.class
 ppai\sismos\models\Rol$RolBuilder.class
 ppai\sismos\observer\IObservadorCierreOI.class
 ppai\sismos\models\Rol.class
+ppai\sismos\events\NotificacionEvento.class
 ppai\sismos\repository\RolRepository.class
 ppai\sismos\models\MotivoFueraServicio$MotivoFueraServicioBuilder.class
 ppai\sismos\repository\OrdenDeInspeccionRepository.class

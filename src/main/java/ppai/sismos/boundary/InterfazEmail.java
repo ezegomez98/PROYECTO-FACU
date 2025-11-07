@@ -79,41 +79,50 @@ public class InterfazEmail implements IObservadorCierreOI {
         
         // Mostrar ventana emergente (equivalente a MessageBox.Show en C#)
         // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
-        final String[] dominioHolder = new String[1];
+        // Obtener el dominio (lista de destinatarios). Podemos mostrar una ventana por cada email.
+        String dominio;
         try {
-            dominioHolder[0] = gestor.obtenerDominioNotificacion();
+            dominio = gestor.obtenerDominioNotificacion();
         } catch (Exception e) {
             log.warn("No se pudo obtener dominio de notificación desde gestor: {}", e.getMessage());
-            dominioHolder[0] = "empleado@sismica.com";
+            dominio = "empleado@sismica.com";
         }
 
-        if (javafx.application.Platform.isFxApplicationThread()) {
-            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-            alert.setTitle("Email Enviado");
-            alert.setHeaderText("Correo enviado a " + dominioHolder[0]);
-            alert.setContentText(mensaje);
-            log.info("Mostrando ventana de notificación por email (FX thread)...");
-            alert.showAndWait();
-        } else {
-            java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
-            javafx.application.Platform.runLater(() -> {
-                try {
-                    javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-                    alert.setTitle("Email Enviado");
-                    alert.setHeaderText("Correo enviado a " + dominioHolder[0]);
-                    alert.setContentText(mensaje);
-                    log.info("Mostrando ventana de notificación por email...");
-                    alert.showAndWait();
-                } finally {
-                    latch.countDown();
-                }
-            });
+        // Separar por comas o punto y coma
+        String[] emails = dominio.split("[,;]");
 
-            try {
-                latch.await();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                log.error("Error esperando ventana de email", e);
+        // Mostrar una ventana por cada destinatario válido
+        for (String raw : emails) {
+            final String to = raw == null ? "" : raw.trim();
+            if (to.isEmpty()) continue;
+
+            Runnable showAlert = () -> {
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+                alert.setTitle("Email Enviado");
+                alert.setHeaderText("Correo enviado a " + to);
+                alert.setContentText(mensaje);
+                log.info("Mostrando ventana de notificación por email para {} (FX thread)...", to);
+                alert.showAndWait();
+            };
+
+            if (javafx.application.Platform.isFxApplicationThread()) {
+                showAlert.run();
+            } else {
+                java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                javafx.application.Platform.runLater(() -> {
+                    try {
+                        showAlert.run();
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+
+                try {
+                    latch.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    log.error("Error esperando ventana de email", e);
+                }
             }
         }
     }

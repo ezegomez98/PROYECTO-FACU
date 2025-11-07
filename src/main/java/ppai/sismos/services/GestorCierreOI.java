@@ -15,6 +15,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import ppai.sismos.boundary.InterfazMonitor;
+import org.springframework.context.ApplicationEventPublisher;
+import ppai.sismos.events.NotificacionEvento;
 
 /**
  * Servicio GestorCierreOI - Gestiona el caso de uso "Cerrar Orden de Inspección".
@@ -35,9 +37,11 @@ public class GestorCierreOI implements ISujeto {
     private final MotivoTipoRepository motivoTipoRepository;
     private final EstadoOIRepository estadoOIRepository;
     private final EstadoSismografoRepository estadoSismografoRepository;
+    private final ppai.sismos.repository.NotificacionRepository notificacionRepository;
     
     // Patrón Observer: lista de observadores
     private final List<IObservadorCierreOI> observadores = new ArrayList<>();
+    private final ApplicationEventPublisher eventPublisher;
     
     // Atributos para notificación según Observación 2
     private String identificacionSismografo;
@@ -211,12 +215,64 @@ public class GestorCierreOI implements ISujeto {
         // Poner sismógrafo fuera de servicio
         ponerSismografoFueraServicio(estadoSismografoFueraServicio, fechaHoraActual);
         
-        // PASO 13: Preparar y enviar notificaciones (Patrón Observer)
-        prepararNotificacion(fechaHoraActual);
-        notificar();
+    // PASO 13: Preparar notificación y publicar evento para ser procesado AFTER_COMMIT
+    prepararNotificacion(fechaHoraActual);
+    // Publicar evento para que un listener AFTER_COMMIT persista registros y notifique
+    NotificacionEvento ev = new NotificacionEvento(
+        ordenSeleccionada.getId(),
+        obtenerTextoNotificacion(),
+        obtenerDominioNotificacion(),
+        fechaHoraActual
+    );
+    eventPublisher.publishEvent(ev);
         
         log.info("Orden de inspección {} cerrada exitosamente", ordenSeleccionada.getNumeroOrden());
         return true;
+    }
+
+    /**
+     * Nuevo método para cerrar una orden a través de parámetros (API REST).
+     * Recibe el id de la orden, la observación y una lista de pares (motivoId, comentario).
+     * Este método prepara el estado interno esperado por tomarConfirmacion() y delega en él.
+     */
+    @Transactional
+    public boolean cerrarOrdenPorId(Long ordenId, String observacion, List<ppai.sismos.dto.MotivoIdComentario> motivos) {
+        // Cargar orden
+        OrdenDeInspeccion oi = ordenRepository.findById(ordenId)
+                .orElseThrow(() -> new IllegalStateException("Orden no encontrada: " + ordenId));
+        this.ordenSeleccionada = oi;
+
+        // Determinar sismógrafo asociado: tomar el primer sismógrafo de la estación
+        if (oi.getEstacionSismologica() == null) {
+            throw new IllegalStateException("Orden sin estación asociada");
+        }
+        List<Sismografo> sList = sismografoRepository.findByEstacionSismologicaId(oi.getEstacionSismologica().getId());
+        if (sList.isEmpty()) {
+            throw new IllegalStateException("No hay sismógrafos en la estación de la orden");
+        }
+        this.sismografoSeleccionado = sList.get(0);
+
+        // Empleado desde sesión
+        this.empleadoLogueado = obtenerEmpleado();
+
+        // Observación
+        this.observacionIngresada = observacion;
+
+        // Convertir motivos (ids) a MotivoYComentario internos
+        List<MotivoYComentario> lista = new ArrayList<>();
+        if (motivos != null) {
+            List<MotivoTipo> todosTipos = motivoTipoRepository.findAll();
+            for (ppai.sismos.dto.MotivoIdComentario mic : motivos) {
+                // buscar por id
+                MotivoTipo mt = motivoTipoRepository.findById(mic.getMotivoId())
+                        .orElseThrow(() -> new IllegalStateException("Motivo no encontrado: " + mic.getMotivoId()));
+                lista.add(new MotivoYComentario(0, mic.getComentario(), mt));
+            }
+        }
+        this.motivosSeleccionadosConComentarios = lista;
+
+        // Delegar en el flujo existente
+        return tomarConfirmacion();
     }
     
     /**
@@ -273,6 +329,26 @@ public class GestorCierreOI implements ISujeto {
                 .filter(o -> o instanceof InterfazMonitor)
                 .map(o -> "MONITOR " + ((InterfazMonitor) o).getNumeroMonitor())
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Cuenta los destinatarios (filas) de notificación asociados a una orden.
+     */
+    public int contarDestinatariosNotificados(Long ordenId) {
+        if (ordenId == null) return 0;
+        return notificacionRepository.findByOrden_Id(ordenId).size();
+    }
+
+    /**
+     * Cuenta la cantidad de sistemas distintos notificados para una orden (EMAIL, MONITOR, ...)
+     */
+    public int contarSistemasNotificados(Long ordenId) {
+        if (ordenId == null) return 0;
+        return (int) notificacionRepository.findByOrden_Id(ordenId).stream()
+                .map(n -> n.getSistemaDestino() == null ? "" : n.getSistemaDestino().toUpperCase())
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .count();
     }
     
     /**
