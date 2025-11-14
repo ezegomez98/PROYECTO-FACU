@@ -1,0 +1,52 @@
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Build
+/build/
+/target/
+
+# IDEs
+/.idea/
+*.iml
+*.ipr
+*.iws
+/.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Maven
+.mvn/
+
+# H2 Database
+*.mv.db
+*.trace.db
+
+# Misc
+*.swp
+*.swo
+
+# Node
+node_modules/
+
+# Backup
+*~
+
+# Test
+/test-output/
+
+# Spring Boot
+spring.log
+
+# Data
+/data/
+
+# Others
+.env
