@@ -30,6 +30,8 @@ public class InterfazEmail implements IObservadorCierreOI {
     private String motivosYComentarios;
 
     @Autowired
+    private ppai.sismos.repository.NotificacionRepository notificacionRepository;
+    @Autowired
     private GestorCierreOI gestor;
     
     @Override
@@ -62,10 +64,12 @@ public class InterfazEmail implements IObservadorCierreOI {
         String mensaje = String.format(
             "Sismógrafo: %s\n" +
             "Estado: %s\n" +
-            "Fecha y hora: %s",
+            "Fecha y hora: %s\n" +
+            "Motivos/Comentarios: %s",
             identificacionSismografo,
             nombreEstado,
-            fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+            fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")),
+            motivosYComentarios
         );
         
         log.info("📨 ===== ENVIANDO EMAIL =====");
@@ -75,22 +79,21 @@ public class InterfazEmail implements IObservadorCierreOI {
         // Mostrar ventana emergente
         // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
         // Obtener el dominio (lista de destinatarios). Podemos mostrar una ventana por cada email.
-        String dominio;
-        try {
-            dominio = gestor.obtenerDominioNotificacion();
-        } catch (Exception e) {
-            log.warn("No se pudo obtener dominio de notificación desde gestor: {}", e.getMessage());
-            dominio = "empleado@sismica.com";
+        // Usar método público del gestor para obtener los mails
+        java.util.List<String> mailsResponsables = gestor.obtenerMailsResponsablesReparacion();
+
+        if (mailsResponsables.isEmpty()) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.WARNING);
+            alert.setTitle("Email NO enviado");
+            alert.setHeaderText("No hay responsables registrados para recibir el correo");
+            alert.setContentText(mensaje);
+            log.info("No se envió email: no hay responsables registrados");
+            alert.showAndWait();
+            return;
         }
 
-        // Separar por comas o punto y coma
-        String[] emails = dominio.split("[,;]");
-
         // Mostrar una ventana por cada destinatario válido
-        for (String raw : emails) {
-            final String to = raw == null ? "" : raw.trim();
-            if (to.isEmpty()) continue;
-
+        for (String to : mailsResponsables) {
             Runnable showAlert = () -> {
                 javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
                 alert.setTitle("Email Enviado");

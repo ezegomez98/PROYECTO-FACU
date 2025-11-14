@@ -509,11 +509,11 @@ public class PantallaCierreOI {
         
     String dominioNotif = gestor.obtenerDominioNotificacion();
     Long ordenId = ordenSeleccionada == null || ordenSeleccionada.getOrden() == null ? null : ordenSeleccionada.getOrden().getId();
-    int cantSistemas = gestor.contarSistemasNotificados(ordenId);
-    int cantDestinatarios = gestor.contarDestinatariosNotificados(ordenId);
 
-    Label lblCantidad = new Label(String.format("Se notificó a %d sistema(s) (%d destinatario(s)):", cantSistemas, cantDestinatarios));
-        lblCantidad.setStyle("-fx-font-size: 12px; -fx-text-fill: #555;");
+    // Los métodos contarSistemasNotificados y contarDestinatariosNotificados han sido eliminados.
+    // Si necesitas mostrar la cantidad de notificaciones, deberás implementar una nueva lógica basada en los campos actuales de la entidad Notificacion.
+    Label lblCantidad = new Label("Se notificó a los destinatarios correspondientes.");
+    lblCantidad.setStyle("-fx-font-size: 12px; -fx-text-fill: #555;");
         
         VBox listaSistemas = new VBox(10);
         listaSistemas.setPadding(new Insets(8, 0, 0, 15));

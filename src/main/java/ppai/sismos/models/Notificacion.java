@@ -15,25 +15,15 @@ public class Notificacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "orden_id")
-    private OrdenDeInspeccion orden;
+    @Column(name = "identificacion_sismografo", nullable = false)
+    private String identificacionSismografo;
 
-    @Column(name = "sistema_destino")
-    private String sistemaDestino;
-
-    @Column(name = "destinatario")
-    private String destinatario;
-
-    @Column(name = "estado")
+    @Column(name = "estado", nullable = false)
     private String estado;
 
-    @Column(name = "intentos")
-    private Integer intentos;
+    @Column(name = "fecha_hora", nullable = false)
+    private LocalDateTime fechaHora;
 
-    @Column(name = "last_error", columnDefinition = "TEXT")
-    private String lastError;
-
-    @Column(name = "fecha_envio")
-    private LocalDateTime fechaEnvio;
+    @Column(name = "motivos_y_comentarios", columnDefinition = "TEXT", nullable = false)
+    private String motivosYComentarios;
 }

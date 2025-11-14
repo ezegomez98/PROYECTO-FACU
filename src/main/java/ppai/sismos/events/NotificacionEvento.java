@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class NotificacionEvento {
     private Long ordenId;
-    private String textoNotificacion;
     private String dominioNotificacion;
     private LocalDateTime fechaHora;
 }
