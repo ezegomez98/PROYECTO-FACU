@@ -1,5 +1,5 @@
 -- ==================================================
--- SNAPSHOT INICIAL - ESTADO ANTES DE CERRAR ORDEN
+-- SNAPSHOT ACTUAL - ESTADO DESPUÉS DE CERRAR ORDEN
 -- ==================================================
 
 -- 1️⃣ Ver órdenes REALIZADAS (candidatas a cerrar)
@@ -24,7 +24,7 @@ ORDER BY oi.numero_orden;
 SELECT COUNT(*) AS total_cambios_estado_actual
 FROM cambios_estado_sismografo;
 
--- 3️⃣ Ver último cambio de cada sismógrafo (CORREGIDO)
+-- 3️⃣ Ver último cambio de cada sismógrafo
 SELECT 
     s.identificador_sismografo AS sismografo,
     es.nombre AS estado_actual,
@@ -45,17 +45,13 @@ ORDER BY s.identificador_sismografo;
 SELECT COUNT(*) AS total_notificaciones_actual
 FROM notificaciones;
 
--- 5️⃣ Ver últimas notificaciones (si existen)
+-- 5️⃣ Ver últimas notificaciones (estructura actual)
 SELECT 
     n.id,
-    n.orden_id,
-    oi.numero_orden,
-    n.sistema_destino,
-    n.destinatario,
+    n.identificacion_sismografo,
     n.estado,
-    n.fecha_envio
+    n.fecha_hora,
+    n.motivos_y_comentarios
 FROM notificaciones n
-LEFT JOIN ordenes_inspeccion oi ON n.orden_id = oi.id
 ORDER BY n.id DESC
 LIMIT 10;
-

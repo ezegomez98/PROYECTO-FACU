@@ -9,6 +9,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import ppai.sismos.boundary.InterfazEmail;
 import ppai.sismos.boundary.InterfazMonitor;
 import ppai.sismos.services.GestorCierreOI;
+import java.util.List;
 
 
 @Slf4j
@@ -63,28 +64,27 @@ public class PPAISismosApplication extends Application {
         
         GestorCierreOI gestor = springContext.getBean(GestorCierreOI.class);
         InterfazEmail interfazEmail = springContext.getBean(InterfazEmail.class);
-        
-        // Suscribir InterfazEmail (3 observador)
-        gestor.suscribir(interfazEmail);
-        for (int i = 1; i <= 3; i++) {
-            InterfazEmail email = InterfazEmail.newInstance();
+
+        // Suscribir emails dinámicamente según la lista de responsables
+        List<String> mails = gestor.obtenerMailsResponsablesReparacion();
+        for (int i = 0; i < mails.size(); i++) {
+            InterfazEmail email = springContext.getBean(InterfazEmail.class);
             gestor.suscribir(email);
-            log.info("   ✓ Email {} suscrito", i);
+            log.info("   ✓ Email suscrito: " + mails.get(i));
         }
-        
-        
-        // Suscribir 5 monitores (como en C# Data.cs: listaMonitores = new List<Monitor>())
-        // En C#: foreach (Monitor monitor in listaMonitores) { monitor.publicar(i, ...) }
-        for (int i = 1; i <= 5; i++) {
-            InterfazMonitor monitor = InterfazMonitor.newInstance();
+
+        // Suscribir monitores dinámicamente según la lista del gestor
+        List<String> monitores = gestor.obtenerMonitoresCCRS();
+        for (int i = 0; i < monitores.size(); i++) {
+            InterfazMonitor monitor = springContext.getBean(InterfazMonitor.class);
             gestor.suscribir(monitor);
-            log.info("   ✓ Monitor {} suscrito", i);
+            log.info("   ✓ Monitor suscrito: " + monitores.get(i));
         }
-        
+
         log.info("✅ Observadores suscritos correctamente:");
-        log.info("   - 3 InterfazEmail (notificaciones por correo)");
-        log.info("   - 5 InterfazMonitor (publicación en monitores CCRS)");
-        log.info("   Total: 8 observadores");
+        log.info("   - " + mails.size() + " InterfazEmail (notificaciones por correo)");
+        log.info("   - " + monitores.size() + " InterfazMonitor (publicación en monitores CCRS)");
+        log.info("   Total: " + (mails.size() + monitores.size()) + " observadores");
     }
 
     public static void main(String[] args) {

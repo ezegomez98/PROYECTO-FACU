@@ -588,21 +588,22 @@ end note
 
 ### ✅ Separación de Responsabilidades
 - **GestorCierreOI**: Solo se encarga de la lógica de negocio del cierre de OI
-- **InterfazEmail**: Solo se encarga de formatear y enviar emails
-- **InterfazMonitor**: Solo se encarga de publicar en monitores
+- **InterfazEmail**: Solo se encarga de mostrar popups/email (no persiste)
+- **InterfazMonitor**: Solo se encarga de mostrar popups/monitor (no persiste)
+- **NotificacionListener**: Persiste notificaciones y dispara popups
 
 ### ✅ Cumplimiento de Observación 2
-Los 4 atributos requeridos se pasan **directamente** a los observadores:
+Los 4 atributos requeridos se pasan **directamente** a los observadores y a la persistencia:
 1. `identificacionSismografo`
-2. `nombreEstado`
-3. `fechaYHoraRegistro`
+2. `estado`
+3. `fechaHora`
 4. `motivosYComentarios`
 
 ### ✅ Extensibilidad
 Para agregar un nuevo tipo de notificación (ej: SMS, Slack, Telegram):
-1. Crear clase que implemente `IObservadorCierreOI`
+1. Crear clase que implemente `IObservadorCierreOI` y registrar como bean de Spring
 2. Implementar método `enviarNotificacion(...)`
-3. Suscribir en `PPAISismosApplication.suscribirObservadores()`
+3. Se suscribe automáticamente si es bean
 
 **No se requiere modificar** `GestorCierreOI` ✅
 
@@ -611,6 +612,7 @@ Cada componente puede ser testeado de forma independiente:
 - Se pueden crear observadores mock para testing
 - El gestor puede notificar sin dependencias externas
 - Los observadores pueden validar su lógica de formateo aisladamente
+- La persistencia de notificaciones se prueba en el listener
 
 ---
 
@@ -622,15 +624,9 @@ Cada componente puede ser testeado de forma independiente:
 ```java
 // Integrar con JavaMail API o SendGrid
 private void enviarEmail() {
-    MimeMessage message = mailSender.createMimeMessage();
-    MimeMessageHelper helper = new MimeMessageHelper(message, true);
-    
-    helper.setFrom("sistema@redsismica.com");
-    helper.setTo(obtenerDestinatarios());
-    helper.setSubject("Notificación de Cierre de Orden de Inspección");
-    helper.setText(construirCuerpoEmail(), true);
-    
-    mailSender.send(message);
+    // Usar los 4 campos requeridos: identificacionSismografo, estado, fechaHora, motivosYComentarios
+    // El contenido es unificado para todos los sistemas
+    // La persistencia se realiza solo en NotificacionListener
 }
 ```
 
@@ -638,8 +634,9 @@ private void enviarEmail() {
 ```java
 // Integrar con WebSocket o Server-Sent Events
 private void publicar() {
-    NotificacionDTO notificacion = construirNotificacion();
-    messagingTemplate.convertAndSend("/topic/monitores", notificacion);
+    // Usar los 4 campos requeridos: identificacionSismografo, estado, fechaHora, motivosYComentarios
+    // El contenido es unificado para todos los sistemas
+    // La persistencia se realiza solo en NotificacionListener
 }
 ```
 

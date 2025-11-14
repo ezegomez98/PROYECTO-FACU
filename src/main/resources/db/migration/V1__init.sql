@@ -91,16 +91,13 @@ CREATE TABLE IF NOT EXISTS cambio_estado_sismografo (
   FOREIGN KEY (empleado_id) REFERENCES empleados(id)
 );
 
+
 CREATE TABLE IF NOT EXISTS notificaciones (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  orden_id BIGINT,
-  sistema_destino VARCHAR(100),
-  destinatario VARCHAR(255),
-  estado VARCHAR(50),
-  intentos INT DEFAULT 0,
-  last_error TEXT,
-  fecha_envio TIMESTAMP NULL,
-  FOREIGN KEY (orden_id) REFERENCES ordenes_inspeccion(id)
+  identificacion_sismografo VARCHAR(100) NOT NULL,
+  estado VARCHAR(50) NOT NULL,
+  fecha_hora TIMESTAMP NOT NULL,
+  motivos_y_comentarios TEXT
 );
 
 INSERT INTO roles (nombre, descripcion) VALUES 

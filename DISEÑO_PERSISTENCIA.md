@@ -405,17 +405,11 @@ public class Notificacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "orden_id")
-    private OrdenDeInspeccion orden;
-    
-    private String sistemaDestino;    // "EMAIL" o "MONITOR"
-    private String destinatario;       // email o nombre del monitor
-    private String estado;             // "ENVIADO", "ERROR", etc.
-    private Integer intentos;
-    private String lastError;
-    private LocalDateTime fechaEnvio;
+
+    private String identificacionSismografo;
+    private String estado;
+    private LocalDateTime fechaHora;
+    private String motivosYComentarios;
 }
 ```
 

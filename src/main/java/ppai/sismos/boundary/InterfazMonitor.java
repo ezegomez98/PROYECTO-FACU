@@ -21,6 +21,10 @@ import java.time.format.DateTimeFormatter;
 @Component
 @Slf4j
 public class InterfazMonitor implements IObservadorCierreOI {
+        @org.springframework.beans.factory.annotation.Autowired
+        private ppai.sismos.services.GestorCierreOI gestor;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ppai.sismos.repository.NotificacionRepository notificacionRepository;
     
     private static int contadorMonitores = 0;
     private final int numeroMonitor;
@@ -51,67 +55,69 @@ public class InterfazMonitor implements IObservadorCierreOI {
     @Override
     public void enviarNotificacion(String identificacionSismografo, String nombreEstado, 
                                    LocalDateTime fechaYHoraRegistro, String motivosYComentarios) {
-        // Guardar los datos recibidos del sujeto
+        // Guardar los datos recibidos del sujeto (patrón observer)
         this.identificacionSismografo = identificacionSismografo;
         this.nombreEstado = nombreEstado;
         this.fechaYHoraRegistro = fechaYHoraRegistro;
         this.motivosYComentarios = motivosYComentarios;
-        
+
         log.info("📺 Observador Monitor recibió notificación del cierre de OI");
         log.info("   Sismógrafo: {}", identificacionSismografo);
         log.info("   Estado: {}", nombreEstado);
         log.info("   Fecha/Hora: {}", fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
-        
+
         // Invocar método de publicación
         publicar();
     }
     
     /**
-     * Método específico para publicar en los monitores del CCRS.
+     * Publica la notificación en todos los monitores CCRS obtenidos desde el gestor.
      */
     private void publicar() {
         String mensaje = String.format(
             "Sismógrafo: %s\n" +
             "Estado: %s\n" +
-            "Fecha y hora: %s",
+            "Fecha y hora: %s\n" +
+            "Motivos/Comentarios: %s",
             identificacionSismografo,
             nombreEstado,
-            fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+            fechaYHoraRegistro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")),
+            motivosYComentarios
         );
-        
-        log.info("🖥️  ===== PUBLICANDO EN MONITOR {} =====", numeroMonitor);
-        log.info(mensaje);
-        log.info("✅ Notificación publicada en monitor {} exitosamente", numeroMonitor);
-        
-        // Mostrar ventana emergente
-        // Evitar deadlock: si ya estamos en el JavaFX Application Thread, llamar a showAndWait() directamente.
-        if (javafx.application.Platform.isFxApplicationThread()) {
-            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-            alert.setTitle("Monitor Actualizado");
-            alert.setHeaderText("MONITOR " + numeroMonitor);
-            alert.setContentText(mensaje);
-            log.info("Mostrando ventana de notificación del monitor {} (FX thread)...", numeroMonitor);
-            alert.showAndWait();
-        } else {
-            java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
-            javafx.application.Platform.runLater(() -> {
-                try {
-                    javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-                    alert.setTitle("Monitor Actualizado");
-                    alert.setHeaderText("MONITOR " + numeroMonitor);
-                    alert.setContentText(mensaje);
-                    log.info("Mostrando ventana de notificación del monitor {}...", numeroMonitor);
-                    alert.showAndWait();
-                } finally {
-                    latch.countDown();
-                }
-            });
 
-            try {
-                latch.await();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                log.error("Error esperando ventana del monitor {}", numeroMonitor, e);
+        java.util.List<String> monitores = gestor != null ? gestor.obtenerMonitoresCCRS() : java.util.Collections.singletonList("Monitor CCRS");
+        if (monitores.isEmpty()) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.WARNING);
+            alert.setTitle("Monitor NO disponible");
+            alert.setHeaderText("No hay monitores CCRS registrados");
+            alert.setContentText(mensaje);
+            alert.showAndWait();
+            return;
+        }
+        for (String monitor : monitores) {
+            Runnable showAlert = () -> {
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+                alert.setTitle("Notificación CCRS");
+                alert.setHeaderText("Notificación publicada en " + monitor);
+                alert.setContentText(mensaje);
+                alert.showAndWait();
+            };
+            if (javafx.application.Platform.isFxApplicationThread()) {
+                showAlert.run();
+            } else {
+                java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                javafx.application.Platform.runLater(() -> {
+                    try {
+                        showAlert.run();
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+                try {
+                    latch.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
     }

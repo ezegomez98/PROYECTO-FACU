@@ -27,6 +27,53 @@ import ppai.sismos.events.NotificacionEvento;
 @Slf4j
 @RequiredArgsConstructor
 public class GestorCierreOI implements ISujeto {
+                    // Getters públicos para los campos de notificación
+                    public String getIdentificacionSismografo() {
+                        return identificacionSismografo;
+                    }
+
+                    public String getNombreEstado() {
+                        return nombreEstado;
+                    }
+
+                    public LocalDateTime getFechaYHoraRegistro() {
+                        return fechaYHoraRegistro;
+                    }
+
+                    public String getMotivosYComentarios() {
+                        return motivosYComentarios;
+                    }
+                /**
+                 * Devuelve la orden seleccionada actual para persistencia de notificaciones.
+                 */
+                public OrdenDeInspeccion getOrdenSeleccionada() {
+                    return this.ordenSeleccionada;
+                }
+            /**
+             * Devuelve la lista de identificadores de monitores CCRS para notificación.
+             * Si en el futuro se modelan como entidades, aquí se consulta el repositorio correspondiente.
+             */
+            public List<String> obtenerMonitoresCCRS() {
+                // Ejemplo: lista fija, reemplazar por consulta a repositorio si corresponde
+                return Arrays.asList("Monitor CCRS 1", "Monitor CCRS 2", "Monitor CCRS 3");
+            }
+        /**
+         * Devuelve los mails de los empleados con rol ResponsableEnReparacion registrados.
+         */
+        public List<String> obtenerMailsResponsablesReparacion() {
+            List<String> mails = new ArrayList<>();
+            try {
+                List<Empleado> responsables = empleadoRepository.findByRolNombre("ResponsableEnReparacion");
+                for (Empleado emp : responsables) {
+                    if (emp.getMail() != null && !emp.getMail().trim().isEmpty()) {
+                        mails.add(emp.getMail().trim());
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("No se pudo obtener responsables de reparación: {}", e.getMessage());
+            }
+            return mails;
+        }
     
     // Inyección de dependencias (repositorios)
     private final SesionRepository sesionRepository;
@@ -219,7 +266,6 @@ public class GestorCierreOI implements ISujeto {
     // Publicar evento para que un listener AFTER_COMMIT persista registros y notifique
     NotificacionEvento ev = new NotificacionEvento(
         ordenSeleccionada.getId(),
-        obtenerTextoNotificacion(),
         obtenerDominioNotificacion(),
         fechaHoraActual
     );
@@ -324,31 +370,10 @@ public class GestorCierreOI implements ISujeto {
      * @return Lista de etiquetas como "MONITOR 1", "MONITOR 2", ...
      */
     public List<String> obtenerMonitoresNotificados() {
-        return observadores.stream()
-                .filter(o -> o instanceof InterfazMonitor)
-                .map(o -> "MONITOR " + ((InterfazMonitor) o).getNumeroMonitor())
-                .collect(Collectors.toList());
+        // Devuelve la lista de monitores CCRS definidos en el sistema
+        return obtenerMonitoresCCRS();
     }
 
-    /**
-     * Cuenta los destinatarios (filas) de notificación asociados a una orden.
-     */
-    public int contarDestinatariosNotificados(Long ordenId) {
-        if (ordenId == null) return 0;
-        return notificacionRepository.findByOrden_Id(ordenId).size();
-    }
-
-    /**
-     * Cuenta la cantidad de sistemas distintos notificados para una orden (EMAIL, MONITOR, ...)
-     */
-    public int contarSistemasNotificados(Long ordenId) {
-        if (ordenId == null) return 0;
-        return (int) notificacionRepository.findByOrden_Id(ordenId).stream()
-                .map(n -> n.getSistemaDestino() == null ? "" : n.getSistemaDestino().toUpperCase())
-                .filter(s -> !s.isEmpty())
-                .distinct()
-                .count();
-    }
     
     /**
      * Valida que existan datos mínimos para cerrar la orden.

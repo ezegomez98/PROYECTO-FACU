@@ -15,6 +15,7 @@ import ppai.sismos.repository.OrdenDeInspeccionRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -36,36 +37,38 @@ public class NotificacionListener {
             ordenOpt = ordenRepository.findById(ev.getOrdenId());
         }
 
-        // 1) Persistir registro(s) de notificación para el sistema de email (uno por destinatario)
+
+        // Persistir notificaciones solo con los campos requeridos
+        String identificacionSismografo = gestor.getIdentificacionSismografo();
+        String estado = gestor.getNombreEstado();
+        LocalDateTime fechaHora = gestor.getFechaYHoraRegistro();
+        String motivosYComentarios = gestor.getMotivosYComentarios();
+
+        // Email notifications
         String dominio = ev.getDominioNotificacion();
         if (dominio != null && !dominio.trim().isEmpty()) {
-            // Separar por comas y/o punto y coma
             String[] emails = dominio.split("[,;]");
-            for (String e : emails) {
-                String email = e.trim();
+            for (String email : emails) {
+                email = email.trim();
                 if (email.isEmpty()) continue;
                 Notificacion nEmail = Notificacion.builder()
-                        .orden(ordenOpt.orElse(null))
-                        .sistemaDestino("EMAIL")
-                        .destinatario(email)
-                        .estado("ENVIADO")
-                        .intentos(1)
-                        .fechaEnvio(ev.getFechaHora())
+                        .identificacionSismografo(identificacionSismografo)
+                        .estado(estado)
+                        .fechaHora(fechaHora)
+                        .motivosYComentarios(motivosYComentarios)
                         .build();
                 notificacionRepository.save(nEmail);
             }
         }
 
-        // 2) Persistir registros para cada monitor notificado
+        // Monitor notifications
         List<String> monitores = gestor.obtenerMonitoresNotificados();
-        for (String m : monitores) {
+        for (String monitor : monitores) {
             Notificacion nm = Notificacion.builder()
-                    .orden(ordenOpt.orElse(null))
-                    .sistemaDestino("MONITOR")
-                    .destinatario(m)
-                    .estado("ENVIADO")
-                    .intentos(1)
-                    .fechaEnvio(ev.getFechaHora())
+                    .identificacionSismografo(identificacionSismografo)
+                    .estado(estado)
+                    .fechaHora(fechaHora)
+                    .motivosYComentarios(motivosYComentarios)
                     .build();
             notificacionRepository.save(nm);
         }
