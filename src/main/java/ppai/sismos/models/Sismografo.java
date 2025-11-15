@@ -36,6 +36,12 @@ public class Sismografo {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private EstacionSismologica estacionSismologica;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "estado_sismografo_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private EstadoSismografo estadoSismografo;
     
     @OneToMany(mappedBy = "sismografo", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

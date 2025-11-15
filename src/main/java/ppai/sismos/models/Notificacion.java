@@ -18,6 +18,12 @@ public class Notificacion {
     @Column(name = "identificacion_sismografo", nullable = false)
     private String identificacionSismografo;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "orden_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private OrdenDeInspeccion orden;
+
     @Column(name = "estado", nullable = false)
     private String estado;
 

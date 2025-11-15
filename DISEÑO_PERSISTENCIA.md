@@ -1,3 +1,45 @@
+# 📌 Resumen de Diseño de Persistencia (Punto 4)
+
+Este proyecto implementa el caso de uso rediseñado aplicando patrones de diseño y respetando los patrones de IHM para la interfaz de usuario. A continuación se detallan los ítems requeridos:
+
+### 1. Lenguaje de programación utilizado
+- **Java 21** (LTS)
+    - Moderno, seguro y robusto, con soporte para nuevas características como records, pattern matching y text blocks.
+
+### 2. Framework de programación
+- **Spring Boot 3.3.5**
+    - Framework principal para la lógica de negocio, gestión de dependencias y configuración.
+- **JavaFX 21.0.1**
+    - Utilizado para la interfaz gráfica de usuario (IHM), cumpliendo los patrones de diseño de UI.
+
+### 3. Tecnología (Web/Escritorio)
+- **Aplicación de Escritorio**
+    - La interfaz de usuario se desarrolla con JavaFX, permitiendo una experiencia nativa en Windows y multiplataforma.
+
+### 4. Base de datos y framework de persistencia utilizado
+- **Base de datos:**
+    - **H2** (desarrollo): Base embebida, ideal para pruebas y desarrollo local.
+    - **MySQL 8.x** (producción): Motor robusto y escalable para ambientes productivos.
+- **Framework de persistencia:**
+    - **Spring Data JPA**: Abstracción sobre JPA para acceso y gestión de datos relacionales.
+    - **Hibernate ORM 6.x**: Proveedor JPA utilizado por Spring Boot para el mapeo objeto-relacional.
+    - **Flyway**: Control de versiones y migraciones de la base de datos.
+
+### 5. Patrones de diseño aplicados
+- **Repository:** Abstracción del acceso a datos, facilitando el testeo y la mantenibilidad.
+- **Observer:** Notificaciones reactivas y persistidas, integradas con la lógica de negocio y la capa de persistencia.
+- **DTO:** Transferencia segura de datos entre capas, evitando exponer entidades directamente.
+
+### 6. Cumplimiento de requisitos
+| Ítem | Implementación | Estado |
+|------|---------------|--------|
+| Lenguaje | Java 21 | ✅ |
+| Framework | Spring Boot 3.3.5 + JavaFX 21 | ✅ |
+| Tecnología | Escritorio | ✅ |
+| Base de datos | H2/MySQL + JPA/Hibernate | ✅ |
+| Persistencia | Spring Data JPA + Hibernate | ✅ |
+
+---
 # 🗄️ Diseño de Persistencia - PPAI Red Sísmica
 
 **Proyecto:** Sistema de Control Red Sísmica  

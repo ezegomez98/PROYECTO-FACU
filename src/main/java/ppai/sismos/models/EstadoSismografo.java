@@ -21,6 +21,9 @@ public class EstadoSismografo {
     
     @Column(nullable = false, unique = true)
     private String nombre;
+
+    @OneToMany(mappedBy = "estadoSismografo", cascade = CascadeType.ALL)
+    private java.util.List<Sismografo> sismografos;
     
     public boolean esFueraServicio() {
         return "FueraDeServicio".equals(nombre);

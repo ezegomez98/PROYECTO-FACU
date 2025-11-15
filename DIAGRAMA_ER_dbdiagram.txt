@@ -1,0 +1,94 @@
+// Diagrama ER para dbdiagram.io basado en V1__init.sql
+
+Table roles {
+  id BIGINT [pk, increment]
+  nombre VARCHAR(100)
+  descripcion VARCHAR(255)
+}
+
+Table empleados {
+  id BIGINT [pk, increment]
+  nombre VARCHAR(100)
+  apellido VARCHAR(100)
+  mail VARCHAR(200)
+  telefono VARCHAR(50)
+  rol_id BIGINT [ref: > roles.id]
+}
+
+Table usuarios {
+  id BIGINT [pk, increment]
+  nombre_usuario VARCHAR(100)
+  contrasena VARCHAR(200)
+  empleado_id BIGINT [ref: > empleados.id]
+}
+
+Table sesiones {
+  id BIGINT [pk, increment]
+  usuario_id BIGINT [ref: > usuarios.id]
+  fecha_inicio TIMESTAMP
+  fecha_fin TIMESTAMP
+}
+
+Table estaciones_sismologicas {
+  id BIGINT [pk, increment]
+  codigo_estacion VARCHAR(50)
+  nombre VARCHAR(200)
+  latitud VARCHAR(50)
+  longitud VARCHAR(50)
+  documento_certificacion_adquirido BOOLEAN
+  nro_certificacion_adquisicion VARCHAR(100)
+}
+
+Table estados_oi {
+  id BIGINT [pk, increment]
+  nombre VARCHAR(100)
+}
+
+Table estados_sismografo {
+  id BIGINT [pk, increment]
+  nombre VARCHAR(100)
+}
+
+Table ordenes_inspeccion {
+  id BIGINT [pk, increment]
+  numero_orden INT [unique]
+  fecha_hora_inicio TIMESTAMP
+  fecha_hora_finalizacion TIMESTAMP
+  fecha_hora_cierre TIMESTAMP
+  observacion_cierre TEXT
+  empleado_id BIGINT [ref: > empleados.id]
+  estado_oi_id BIGINT [ref: > estados_oi.id]
+  estacion_sismologica_id BIGINT [ref: > estaciones_sismologicas.id]
+}
+
+Table sismografos {
+  id BIGINT [pk, increment]
+  estacion_sismologica_id BIGINT [ref: > estaciones_sismologicas.id]
+  identificador VARCHAR(100)
+  nro_serie VARCHAR(100)
+  fecha_adquisicion TIMESTAMP
+    estado_sismografo_id BIGINT [ref: > estados_sismografo.id]
+}
+
+Table motivos_tipo {
+  id BIGINT [pk, increment]
+  descripcion VARCHAR(255)
+}
+
+Table cambio_estado_sismografo {
+  id BIGINT [pk, increment]
+  sismografo_id BIGINT [ref: > sismografos.id]
+  fecha TIMESTAMP
+  motivo_fuera_servicio_id BIGINT [ref: > motivos_tipo.id]
+  comentario TEXT
+  empleado_id BIGINT [ref: > empleados.id]
+}
+
+Table notificaciones {
+  id BIGINT [pk, increment]
+  identificacion_sismografo VARCHAR(100)
+  estado VARCHAR(50)
+  fecha_hora TIMESTAMP
+  motivos_y_comentarios TEXT
+    orden_id BIGINT [ref: > ordenes_inspeccion.id]
+}

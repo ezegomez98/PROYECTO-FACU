@@ -68,10 +68,12 @@ CREATE TABLE IF NOT EXISTS ordenes_inspeccion (
 CREATE TABLE IF NOT EXISTS sismografos (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   estacion_sismologica_id BIGINT,
+  estado_sismografo_id BIGINT,
   identificador VARCHAR(100),
   nro_serie VARCHAR(100),
   fecha_adquisicion TIMESTAMP,
-  FOREIGN KEY (estacion_sismologica_id) REFERENCES estaciones_sismologicas(id)
+  FOREIGN KEY (estacion_sismologica_id) REFERENCES estaciones_sismologicas(id),
+  FOREIGN KEY (estado_sismografo_id) REFERENCES estados_sismografo(id)
 );
 
 CREATE TABLE IF NOT EXISTS motivos_tipo (
@@ -97,7 +99,9 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   identificacion_sismografo VARCHAR(100) NOT NULL,
   estado VARCHAR(50) NOT NULL,
   fecha_hora TIMESTAMP NOT NULL,
-  motivos_y_comentarios TEXT
+  motivos_y_comentarios TEXT,
+  orden_id BIGINT,
+  FOREIGN KEY (orden_id) REFERENCES ordenes_inspeccion(id)
 );
 
 INSERT INTO roles (nombre, descripcion) VALUES 
