@@ -10,8 +10,10 @@
 - Se eligió que cada clase observadora implemente el método, permitiendo personalizar el comportamiento de la notificación según el canal (no se usó implementación por defecto).
 
 ## 3. Implementación Paso a Paso del Patrón Observer
+
 - El sujeto (`GestorCierreOI`) mantiene una lista de observadores y los notifica al cerrar una orden de inspección.
-- La delegación y el polimorfismo se aplican correctamente: el método `notificar()` recorre la lista y llama a `enviarNotificacion()` en cada observador.
+- Se suscribe una única instancia de cada observador (`InterfazEmail` y `InterfazMonitor`), evitando duplicados en las notificaciones.
+- La delegación y el polimorfismo se aplican correctamente: el método `notificar()` recorre la lista y llama a `enviarNotificacion()` en cada observador, garantizando que cada uno reciba la notificación una sola vez.
 - Los mensajes y parámetros enviados concuerdan con los del diagrama de secuencia y los requerimientos del caso de uso.
 
 ## 4. Levantamiento de Datos desde la Base de Datos
@@ -29,10 +31,11 @@
 ---
 
 ## Ejemplo de Flujo Completo
+
 1. El usuario cierra una orden de inspección.
 2. El `GestorCierreOI` actualiza la orden y el sismógrafo, prepara los datos de notificación y publica el evento.
 3. El listener de eventos persiste las notificaciones y llama a `notificar()` en los observadores (`InterfazEmail`, `InterfazMonitor`).
-4. Cada observador muestra la notificación correspondiente (ventana emergente por email o monitor).
+4. Cada observador muestra la notificación correspondiente (ventana emergente por email o monitor). Se garantiza que cada destinatario recibe una sola notificación por canal.
 5. Los datos quedan guardados en la base de datos y pueden ser consultados para auditoría.
 
 ---

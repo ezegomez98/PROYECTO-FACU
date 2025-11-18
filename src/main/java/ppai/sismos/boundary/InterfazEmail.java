@@ -20,19 +20,22 @@ import java.time.format.DateTimeFormatter;
  * - fechaYHoraRegistro: fecha y hora del registro del nuevo estado
  * - motivosYComentarios: motivos y comentarios asociados al cambio
  */
-@Component
 @Slf4j
 public class InterfazEmail implements IObservadorCierreOI {
+    public static InterfazEmail newInstance() {
+        return new InterfazEmail();
+    }
     
     private String identificacionSismografo;
     private String nombreEstado;
     private LocalDateTime fechaYHoraRegistro;
     private String motivosYComentarios;
 
-    @Autowired
-    private ppai.sismos.repository.NotificacionRepository notificacionRepository;
-    @Autowired
     private GestorCierreOI gestor;
+
+    public void setGestor(GestorCierreOI gestor) {
+        this.gestor = gestor;
+    }
     
     @Override
     public void enviarNotificacion(String identificacionSismografo, String nombreEstado, 
@@ -53,9 +56,6 @@ public class InterfazEmail implements IObservadorCierreOI {
     }
     
 
-    public static InterfazEmail newInstance() {
-        return new InterfazEmail();
-    }
         
     /**
      * Método específico para enviar el email a los destinatarios.

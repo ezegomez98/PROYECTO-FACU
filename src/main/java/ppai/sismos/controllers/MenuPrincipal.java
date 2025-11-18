@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import ppai.sismos.services.GestorCierreOI;
+
 
 /**
  * MenuPrincipal - Pantalla principal de la aplicación.
@@ -22,7 +22,6 @@ import ppai.sismos.services.GestorCierreOI;
 @RequiredArgsConstructor
 public class MenuPrincipal {
     
-    private final GestorCierreOI gestorCierreOI;
     private final PantallaCierreOI pantallaCierreOI;
     private Stage stage;
     

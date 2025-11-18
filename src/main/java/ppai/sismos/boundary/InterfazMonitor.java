@@ -18,13 +18,16 @@ import java.time.format.DateTimeFormatter;
  * - fechaYHoraRegistro: fecha y hora del registro del nuevo estado
  * - motivosYComentarios: motivos y comentarios asociados al cambio
  */
-@Component
 @Slf4j
 public class InterfazMonitor implements IObservadorCierreOI {
-        @org.springframework.beans.factory.annotation.Autowired
-        private ppai.sismos.services.GestorCierreOI gestor;
-    @org.springframework.beans.factory.annotation.Autowired
-    private ppai.sismos.repository.NotificacionRepository notificacionRepository;
+    public static InterfazMonitor newInstance() {
+        return new InterfazMonitor();
+    }
+    private ppai.sismos.services.GestorCierreOI gestor;
+
+    public void setGestor(ppai.sismos.services.GestorCierreOI gestor) {
+        this.gestor = gestor;
+    }
     
     private static int contadorMonitores = 0;
     private final int numeroMonitor;
@@ -41,9 +44,6 @@ public class InterfazMonitor implements IObservadorCierreOI {
         this.numeroMonitor = ++contadorMonitores;
     }
     
-    public static InterfazMonitor newInstance() {
-        return new InterfazMonitor();
-    }
 
     /**
      * Devuelve el número asignado a este monitor (para mostrar en listados)

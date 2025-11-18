@@ -47,6 +47,36 @@ El **Patrón Observer** se implementa en el sistema para notificar automáticame
 ---
 
 ## Componentes del Sistema
+### Cambios recientes en la suscripción de observadores
+
+En la versión actual, la suscripción de observadores se realiza creando una única instancia de cada observador (`InterfazEmail` y `InterfazMonitor`) y suscribiéndola al sujeto (`GestorCierreOI`). Esto evita la duplicación de notificaciones y mantiene la lógica alineada con el patrón Observer académico.
+
+Ejemplo de suscripción:
+```java
+private void suscribirObservadores() {
+    InterfazEmail email = InterfazEmail.newInstance();
+    email.setGestor(gestor);
+    gestor.suscribir(email);
+    log.info("   ✓ Email suscrito (instancia única)");
+
+    InterfazMonitor monitor = InterfazMonitor.newInstance();
+    monitor.setGestor(gestor);
+    gestor.suscribir(monitor);
+    log.info("   ✓ Monitor suscrito (instancia única)");
+
+    // Mostrar cantidad de observadores únicos
+    log.info("   - 1 InterfazEmail (observador único)");
+    log.info("   - 1 InterfazMonitor (observador único)");
+
+    // Mostrar cantidad de destinatarios de email y monitor
+    int totalMails = gestor.obtenerMailsResponsablesReparacion().size();
+    int totalMonitores = gestor.obtenerMonitoresCCRS().size();
+    log.info("   Total destinatarios email: " + totalMails);
+    log.info("   Total destinatarios monitor: " + totalMonitores);
+    log.info("   Total destinatarios: " + (totalMails + totalMonitores));
+}
+
+De esta forma, cada observador recibe la notificación una sola vez y los destinatarios finales (empleados y monitores) reciben la información correctamente, sin duplicados.
 
 ### 1. Interfaces del Patrón
 

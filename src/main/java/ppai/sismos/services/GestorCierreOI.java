@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
-import ppai.sismos.boundary.InterfazMonitor;
 import org.springframework.context.ApplicationEventPublisher;
 import ppai.sismos.events.NotificacionEvento;
 
@@ -83,7 +82,6 @@ public class GestorCierreOI implements ISujeto {
     private final MotivoTipoRepository motivoTipoRepository;
     private final EstadoOIRepository estadoOIRepository;
     private final EstadoSismografoRepository estadoSismografoRepository;
-    private final ppai.sismos.repository.NotificacionRepository notificacionRepository;
     
     // Patrón Observer: lista de observadores
     private final List<IObservadorCierreOI> observadores = new ArrayList<>();

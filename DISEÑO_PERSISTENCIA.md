@@ -27,7 +27,7 @@ Este proyecto implementa el caso de uso rediseñado aplicando patrones de diseñ
 
 ### 5. Patrones de diseño aplicados
 - **Repository:** Abstracción del acceso a datos, facilitando el testeo y la mantenibilidad.
-- **Observer:** Notificaciones reactivas y persistidas, integradas con la lógica de negocio y la capa de persistencia.
+- **Observer:** Notificaciones reactivas y persistidas, integradas con la lógica de negocio y la capa de persistencia. Se suscribe una única instancia de cada observador, evitando duplicados en la notificación.
 - **DTO:** Transferencia segura de datos entre capas, evitando exponer entidades directamente.
 
 ### 6. Cumplimiento de requisitos

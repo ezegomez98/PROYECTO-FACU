@@ -9,7 +9,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import ppai.sismos.boundary.InterfazEmail;
 import ppai.sismos.boundary.InterfazMonitor;
 import ppai.sismos.services.GestorCierreOI;
-import java.util.List;
+
 
 
 @Slf4j
@@ -63,28 +63,48 @@ public class PPAISismosApplication extends Application {
         log.info("📋 Suscribiendo observadores al GestorCierreOI...");
         
         GestorCierreOI gestor = springContext.getBean(GestorCierreOI.class);
-        InterfazEmail interfazEmail = springContext.getBean(InterfazEmail.class);
 
-        // Suscribir emails dinámicamente según la lista de responsables
-        List<String> mails = gestor.obtenerMailsResponsablesReparacion();
-        for (int i = 0; i < mails.size(); i++) {
-            InterfazEmail email = springContext.getBean(InterfazEmail.class);
-            gestor.suscribir(email);
-            log.info("   ✓ Email suscrito: " + mails.get(i));
-        }
+        // Suscripción única de InterfazEmail
+        InterfazEmail email = InterfazEmail.newInstance();
+        email.setGestor(gestor);
+        gestor.suscribir(email);
+        log.info("   ✓ Email suscrito (instancia única)");
 
-        // Suscribir monitores dinámicamente según la lista del gestor
-        List<String> monitores = gestor.obtenerMonitoresCCRS();
-        for (int i = 0; i < monitores.size(); i++) {
-            InterfazMonitor monitor = springContext.getBean(InterfazMonitor.class);
-            gestor.suscribir(monitor);
-            log.info("   ✓ Monitor suscrito: " + monitores.get(i));
-        }
+        // Suscribir emails dinámicamente según la lista de responsables (comentado para evitar duplicados)
+        // List<String> mails = gestor.obtenerMailsResponsablesReparacion();
+        // for (int i = 0; i < mails.size(); i++) {
+        //     InterfazEmail email = InterfazEmail.newInstance();
+        //     email.setGestor(gestor);
+        //     gestor.suscribir(email);
+        //     log.info("   ✓ Email suscrito: " + mails.get(i));
+        // }
+
+        // Suscripción única de InterfazMonitor
+        InterfazMonitor monitor = InterfazMonitor.newInstance();
+        monitor.setGestor(gestor);
+        gestor.suscribir(monitor);
+        log.info("   ✓ Monitor suscrito (instancia única)");
+
+        // Suscribir monitores dinámicamente según la lista del gestor (comentado para evitar duplicados)
+        // List<String> monitores = gestor.obtenerMonitoresCCRS();
+        // for (int i = 0; i < monitores.size(); i++) {
+        //     InterfazMonitor monitor = InterfazMonitor.newInstance();
+        //     monitor.setGestor(gestor);
+        //     gestor.suscribir(monitor);
+        //     log.info("   ✓ Monitor suscrito: " + monitores.get(i));
+        // }
 
         log.info("✅ Observadores suscritos correctamente:");
-        log.info("   - " + mails.size() + " InterfazEmail (notificaciones por correo)");
-        log.info("   - " + monitores.size() + " InterfazMonitor (publicación en monitores CCRS)");
-        log.info("   Total: " + (mails.size() + monitores.size()) + " observadores");
+        // Mostrar cantidad de observadores únicos
+        log.info("   - 1 InterfazEmail (observador único)");
+        log.info("   - 1 InterfazMonitor (observador único)");
+
+        // Mostrar cantidad de destinatarios de email y monitor
+        int totalMails = gestor.obtenerMailsResponsablesReparacion().size();
+        int totalMonitores = gestor.obtenerMonitoresCCRS().size();
+        log.info("   Total destinatarios email: " + totalMails);
+        log.info("   Total destinatarios monitor: " + totalMonitores);
+        log.info("   Total destinatarios: " + (totalMails + totalMonitores));
     }
 
     public static void main(String[] args) {
